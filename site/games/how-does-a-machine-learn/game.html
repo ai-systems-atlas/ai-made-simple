@@ -1,0 +1,18 @@
+<section id="game" data-after="your-turn" data-play hidden>
+<h2>Teach the robot</h2>
+<p>Now you are the teacher, and the robot is the machine. You decide what a zorp is. The robot can't hear your rule: it only sees your examples.</p>
+<div class="game">
+{{creatures}}
+<div class="scene">
+<p class="goal"><b>Your goal</b> <span></span></p>
+<div class="order" id="rule"></div>
+<div class="wall words rules" id="rules" role="group" aria-label="Rules"></div>
+<div class="shelf" id="shelf" role="group" aria-label="Creatures to sort"></div>
+<p class="bubble" aria-live="polite"></p>
+<div class="cast baskets"><button class="basket" id="yes"><b>Zorps</b><span class="inside"></span></button>{{robot-actor}}<button class="basket" id="no"><b>Not zorps</b><span class="inside"></span></button></div>
+<div class="ground plain"><p>What the robot believes: its dials</p><div class="knobs" id="knobs"></div></div>
+</div>
+{{now}}
+</div>
+<p><sub>The robot really learns here, on this page: its dials are numbers, and only your examples move them. When an example doesn't fit a clue, that dial turns down.</sub></p>
+</section>

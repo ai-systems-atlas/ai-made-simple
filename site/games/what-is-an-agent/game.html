@@ -1,0 +1,16 @@
+<section id="game" data-after="your-turn" data-play hidden>
+<h2>Pack the robot's toolbox</h2>
+<p>The robot does each mission alone, with the tools that you put in its box.</p>
+<div class="game">
+{{tools}}
+<div class="scene">
+<p class="goal"><b>Your goal</b> <span></span></p>
+<p class="bubble" aria-live="polite"></p>
+<ol id="trail"><li>{{robot-actor}}</li></ol>
+<div class="wall kit" id="kit" role="group" aria-label="Tools"></div>
+<div class="toolbox"><b>The robot's box</b><div id="box" role="group" aria-label="In the box"></div><label class="check"><input type="checkbox" id="asks"> It must ask me before it does something it can't undo.</label></div>
+</div>
+{{now}}
+</div>
+<p><sub>The missions and what happens in them are an invented example.</sub></p>
+</section>

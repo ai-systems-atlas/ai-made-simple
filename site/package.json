@@ -1,0 +1,7 @@
+{
+  "name": "ai-made-simple-site",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.js", "check": "node check.js", "test": "node --test" },
+  "dependencies": { "marked": "18.4.4" }
+}

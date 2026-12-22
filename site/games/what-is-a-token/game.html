@@ -1,0 +1,16 @@
+<section id="game" data-after="your-turn" data-play hidden>
+<h2>Break the words</h2>
+<p>Write any word and break it. These are the real bricks of a small language model, GPT-2.</p>
+<div class="game">
+<div class="scene">
+<p class="goal"><b>Your goal</b> <span></span></p>
+<ol class="missions"></ol>
+<div class="write"><label for="text">Your word</label><input id="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="check"><input type="checkbox" id="space" checked> with a space before, like in the middle of a sentence</label></div>
+<div class="ideas" id="ideas" role="group" aria-label="Ideas"></div>
+<p class="bubble" aria-live="polite"></p>
+<div class="cast smash">{{robot-actor}}<div class="table"><div id="bricks"></div></div></div>
+</div>
+{{now}}
+</div>
+<p><sub>The dot · marks a space. The number under each piece is its real number in GPT-2. What you write stays on this page.</sub></p>
+</section>

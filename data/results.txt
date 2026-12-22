@@ -1,0 +1,49 @@
+
+lessons/what-is-a-token.md
+  ok    pieces of "I like jellyfish": ['I', ' like', ' jelly', 'fish']
+  ok    their numbers: [40, 588, 27644, 11084]
+  ok    "cat" with a space before: ['cat']
+  ok    "butterfly" with a space before: ['butterfly']
+  ok    "snowman" with a space before: ['snow', 'man']
+  ok    "hippopotamus" with a space before: ['hipp', 'opot', 'amus']
+  ok    "starfish" with a space before: ['star', 'fish']
+  ok    "catfish" with a space before: ['cat', 'fish']
+  ok    "jellybean" with a space before: ['jelly', 'bean']
+  ok    "butterfly" without a space: ['but', 'ter', 'fly']
+  ok    size of the box of bricks, about 50,000: 50257
+
+lessons/how-does-ai-write.md
+  ok    after "I like peanut butter and", in %: {'jelly': 52, 'chocolate': 3, 'cream': 3}
+  ok    after "I like peanut butter and jelly", in %: {'sandwiches': 14, ',': 14, '.': 13}
+  ok    after "I like peanut butter and jelly sandwiches", in %: {'.': 24, ',': 21, 'and': 6}
+  ok    after "The capital of Australia is the city of", in %: {'Sydney': 22, 'Melbourne': 8, 'Brisbane': 6, 'Perth': 5, 'Canberra': 4}
+
+lessons/what-is-an-embedding.md
+  ok    how many numbers in one address: 768
+  ok    the first numbers of "cat": ['0.010', '0.037', '0.164', '-0.219']
+  ok    closeness to "happy": {'sad': '0.55', 'smile': '0.45', 'puppy': '0.33', 'cake': '0.31'}
+  ok    the words on the map are where GPT-2 puts them: True
+
+lessons/what-does-a-transformer-do.md
+  ok    how much "it" looks at "cat" in layer 5, head 4 (counting from 1), in %: 83
+  ok    how many lookers: 144
+
+lessons/why-does-ai-make-things-up.md
+  ok    its favorite ending: The first person to walk on Mars was a man named John Glenn.
+
+site/games/how-does-ai-write (the surprise dial)
+  ok    its favorite ending: [' meal, and the party was very lively.']
+  ok    the four chances with temperature 0, in %: [100.0, 0.0, 0.0, 0.0]
+  ok    the four chances with temperature 0.5, in %: [48.72, 25.05, 9.89, 3.62]
+  ok    the four chances with temperature 1, in %: [14.71, 10.55, 6.63, 4.01]
+  ok    the four chances with temperature 1.5, in %: [3.43, 2.75, 2.02, 1.44]
+  ok    the four chances with temperature 2, in %: [0.98, 0.83, 0.66, 0.51]
+  ok    the 12 endings with temperature 0.5: True
+  ok    the 12 endings with temperature 1: True
+  ok    the 12 endings with temperature 1.5: True
+  ok    the 12 endings with temperature 2: True
+
+site/games/how-does-ai-write (the word game)
+  ok    steps with a different percentage, of 276: []
+
+41 of 41 are the same.
