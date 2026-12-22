@@ -3,19 +3,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const site = path.dirname(fileURLToPath(import.meta.url));
 const root = path.dirname(site);
 
+function fillCopy(copy) {
+  for (const part of ['README.md', 'lessons', 'assets', 'data', 'site']) fs.cpSync(path.join(root, part), path.join(copy, part), { recursive: true, filter: f => !['node_modules', 'model'].includes(path.basename(f)) });
+  fs.symlinkSync(fs.realpathSync(path.join(site, 'node_modules')), path.join(copy, 'site', 'node_modules'), 'junction');
+}
+
 function attempt(breakIt, script = 'build.js') {
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-made-simple-'));
   try {
-    for (const part of ['README.md', 'lessons', 'assets', 'data', 'site']) fs.cpSync(path.join(root, part), path.join(copy, part), { recursive: true, filter: f => !['node_modules', 'model'].includes(path.basename(f)) });
-    fs.symlinkSync(fs.realpathSync(path.join(site, 'node_modules')), path.join(copy, 'site', 'node_modules'), 'junction');
+    fillCopy(copy);
     const run = file => spawnSync(process.execPath, [path.join(copy, 'site', file)], { encoding: 'utf8' });
     if (script === 'check.js') assert.equal(run('build.js').status, 0);
     breakIt({
@@ -47,3 +52,59 @@ stops('the index has a lesson that does not exist', /lessons\/nope\.md" does not
 stops('the index forgets a lesson', /does not have lessons\/what-is-rag\.md/, c => c.change('README.md', '**[What is RAG?](lessons/what-is-rag.md)**', '**What is RAG?**'));
 stops('a file is missing in the finished site', /path-light\.svg" does not exist/, c => c.remove('_site/assets/path-light.svg'), 'check.js');
 stops('a finished page uses a file outside _site', /is outside _site/, c => c.change('_site/index.html', 'assets/path-light.svg', '../assets/path-light.svg'), 'check.js');
+
+// A finished copy of the site, for the tests that look at the pages themselves.
+async function withSite(look) {
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-made-simple-'));
+  try {
+    fillCopy(copy);
+    const built = spawnSync(process.execPath, [path.join(copy, 'site', 'build.js')], { encoding: 'utf8' });
+    assert.equal(built.status, 0, built.stderr);
+    await look(copy);
+  } finally { fs.rmSync(copy, { recursive: true, force: true }); }
+}
+
+test('the pages only use relative paths to their own files, so they also open from a folder', () => withSite(copy => {
+  const files = fs.readdirSync(path.join(copy, '_site'), { recursive: true }).filter(f => /\.(html|css|js)$/.test(f));
+  assert.ok(files.length > 14);
+  for (const file of files) {
+    const text = fs.readFileSync(path.join(copy, '_site', file), 'utf8');
+    if (file.endsWith('.js')) { assert.doesNotMatch(text, /\bfetch\(|XMLHttpRequest|^import /m, `${file} loads something that a browser blocks from a folder`); continue; }
+    if (file.endsWith('.html')) assert.doesNotMatch(text, /<script[^>]*type="module"/, `${file} uses a module, and a browser blocks it from a folder`);
+    const used = file.endsWith('.css') ? /url\(["']?([^"')]+)/g : /<(?:link|script|img|source)\b[^>]*? (?:src|srcset|href)="([^"]*)"/g;
+    const links = [...text.matchAll(used)].map(m => m[1]);
+    if (file.endsWith('.html')) assert.ok(links.length, `${file} uses no files: update this test`);
+    for (const link of links) assert.doesNotMatch(link, /^(\/|[a-z][a-z+.-]*:(?!image\/|font\/))/i, `${file}: "${link}" is not a relative path`);
+    for (const [, link] of text.matchAll(/ href="([^"]*)"/g)) assert.doesNotMatch(link, /^(\/|file:)/i, `${file}: "${link}" is not a relative path`);
+  }
+}));
+
+test('npm start serves the pages, and nothing outside _site', () => withSite(async copy => {
+  const child = spawn(process.execPath, [path.join(copy, 'site', 'serve.js')], { env: { ...process.env, PORT: '0' }, stdio: ['ignore', 'pipe', 'inherit'] });
+  try {
+    const address = await new Promise((resolve, reject) => {
+      let said = '';
+      child.stdout.on('data', d => { said += d; const m = said.match(/http:\/\/127\.0\.0\.1:(\d+)\//); if (m) resolve({ host: '127.0.0.1', port: Number(m[1]) }); });
+      child.on('error', reject);
+      child.on('exit', code => reject(Error(`the server stopped with ${code}`)));
+    });
+    // The path goes as it is written: fetch() would clean the "..".
+    const get = (where, method = 'GET') => new Promise((resolve, reject) => http.request({ ...address, path: where, method, agent: false }, r => {
+      const parts = [];
+      r.on('data', d => parts.push(d)).on('end', () => resolve({ status: r.statusCode, type: r.headers['content-type'], body: Buffer.concat(parts) }));
+    }).on('error', reject).end());
+
+    const lesson = 'lessons/how-does-a-machine-learn.html';
+    const page = fs.readFileSync(path.join(copy, '_site', lesson), 'utf8');
+    const scripts = [...page.matchAll(/<script src="\.\.\/([^"]+)"/g)].map(m => m[1]);
+    assert.ok(scripts.some(s => s.startsWith('games/')), 'the lesson has no game script: update this test');
+    for (const [where, file, type] of [['/', 'index.html', 'text/html'], ['/style.css', 'style.css', 'text/css'], ['/assets/cover-light.svg', 'assets/cover-light.svg', 'image/svg+xml'], [`/${lesson}`, lesson, 'text/html'], ...scripts.map(s => [`/${s}`, s, 'text/javascript'])]) {
+      const answer = await get(where);
+      assert.equal(answer.status, 200, where);
+      assert.ok(answer.type.startsWith(type), `${where} is ${answer.type}`);
+      assert.ok(answer.body.equals(fs.readFileSync(path.join(copy, '_site', file))), `${where} is not the same as the file`);
+    }
+    for (const where of ['/../README.md', '/%2e%2e/README.md', '/..%2fREADME.md', '/assets/../../README.md', '/nope.html', '/%', '/%00']) assert.equal((await get(where)).status, 404, where);
+    assert.equal((await get('/', 'POST')).status, 405);
+  } finally { child.kill(); }
+}));

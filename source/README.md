@@ -17,6 +17,7 @@ npm ci --prefix site
 npm run generate --prefix source   # text and drawings: README.md, lessons/, assets/, site/games/*.svg
 npm run build --prefix site        # the web pages, in _site/. It stops if a link or a drawing is missing
 npm test --prefix site             # breaks copies of the site on purpose, to see that the check notices
+npm start --prefix site            # opens the site at http://127.0.0.1:4173, only for this computer. Ctrl+C stops it
 ```
 
 `generate` only writes the files that changed. If you didn't change anything, it says `0 files written`.
