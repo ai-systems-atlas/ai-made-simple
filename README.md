@@ -68,4 +68,8 @@ The robot starts from zero, like you. In each lesson it picks up something new, 
 
 Then we can explain it better. [Tell us](../../issues) which part was not clear, or which question you would like to see here.
 
+## Can you use it?
+
+Yes. Share and change the lessons and the drawings, and say that they come from AI Made Simple ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The code is free to use too, with the [MIT license](https://opensource.org/license/mit).
+
 <sub>Part of AI Systems Atlas.</sub>

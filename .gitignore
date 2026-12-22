@@ -1,4 +1,12 @@
+# Built or downloaded: each one can be made again
 _site/
 node_modules/
 data/model/
+source/test/pictures/
 __pycache__/
+*.pyc
+.venv/
+
+# Files that a computer leaves behind
+.DS_Store
+*.log

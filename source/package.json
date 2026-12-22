@@ -1,0 +1,18 @@
+{
+  "name": "ai-made-simple-source",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Writes the text, the drawings and the game pieces of AI Made Simple",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "generate": "node generate.js",
+    "test": "node test/pages.js && node test/zoom.js && node test/desk-game.js && node test/games.js"
+  },
+  "dependencies": {
+    "@fontsource/chewy": "5.3.1",
+    "@fontsource/patrick-hand": "5.3.1",
+    "opentype.js": "2.0.2",
+    "roughjs": "4.6.6"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}
