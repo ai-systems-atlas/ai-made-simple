@@ -36,7 +36,7 @@ Imagina que le explicas la tarea a alguien que te ayuda por primera vez. Tiene g
 1. **La tarea** es la meta. Escribe en una oración qué quieres tener al final. Un [agente](what-is-an-agent.md) sin una meta clara da vueltas sin llegar a nada.
 2. **Lo que debe saber** es lo que pones en [su escritorio](what-does-ai-remember.md). No puede adivinar los nombres de tus carpetas.
 3. **Sus herramientas** son lo que puede tocar. Dale solo lo que la tarea necesita. Mientras menos pueda tocar, más pequeño será un error.
-4. **Cuándo debe preguntarte** es una regla. La IA puede sonar segura y equivocarse al mismo tiempo, así que pídele que se detenga antes de hacer algo difícil de deshacer.
+4. **Cuándo debe preguntarte** es una regla. La IA puede [sonar segura y equivocarse](why-does-ai-make-things-up.md) al mismo tiempo, así que pídele que se detenga antes de hacer algo difícil de deshacer.
 5. **Cómo lo revisas** es [tu lista para calificar](how-do-we-know-it-did-well.md). Decide ahora qué significa "bien hecho", antes de ver el resultado.
 
 ## 2. Pon un candado de verdad

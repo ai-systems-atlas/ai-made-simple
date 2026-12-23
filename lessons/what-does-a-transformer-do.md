@@ -1,3 +1,5 @@
+English | [Español](../es/lessons/what-does-a-transformer-do.md)
+
 # What does a transformer do?
 
 It lets every word look at the other words, to find the ones that matter.

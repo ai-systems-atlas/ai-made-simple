@@ -62,4 +62,4 @@ La IA escribe un pedacito a la vez, y cada vez adivina qué sigue.
 
 ---
 
-[← ¿Qué es un token?](what-is-a-token.md) · [Todas las preguntas (en inglés)](../../README.md#the-path)
+[← ¿Qué es un token?](what-is-a-token.md) · [Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Qué es un embedding? →](what-is-an-embedding.md)

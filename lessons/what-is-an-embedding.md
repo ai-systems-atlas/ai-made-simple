@@ -1,3 +1,5 @@
+English | [Español](../es/lessons/what-is-an-embedding.md)
+
 # What is an embedding?
 
 It is the address of a word on a map where similar words live close together.

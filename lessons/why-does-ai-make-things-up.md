@@ -1,3 +1,5 @@
+English | [Español](../es/lessons/why-does-ai-make-things-up.md)
+
 # Why does AI make things up?
 
 Its game is to continue the sentence, not to check if it is true.

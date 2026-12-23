@@ -77,7 +77,7 @@ Esos puntos son las conexiones. El -5 es una conexión fuerte que dice "no", por
 
 Pero el escritorio tiene un límite. Aquí caben cuatro notas. Cuando preguntas "¿Cómo me llamo?", tu pregunta necesita un lugar, y la nota más vieja se cae. Esa nota decía "Soy Ana". El robot no es maleducado: tu nombre ya no está frente a él.
 
-¿Por qué no usar un escritorio sin límites? Porque cada palabra mira a las demás. Con el doble de palabras, hay mucho más que el doble de miradas.`,
+¿Por qué no usar un escritorio sin límites? Porque [cada palabra mira a las demás](what-does-a-transformer-do.md). Con el doble de palabras, hay mucho más que el doble de miradas.`,
     body: `## Te toca
 
 Leo escribe cinco notas, en este orden. En el escritorio solo caben las últimas tres. ¿Qué podría salir mal con el pastel?
@@ -253,7 +253,7 @@ Imagina que le explicas la tarea a alguien que te ayuda por primera vez. Tiene g
 1. **La tarea** es la meta. Escribe en una oración qué quieres tener al final. Un [agente](what-is-an-agent.md) sin una meta clara da vueltas sin llegar a nada.
 2. **Lo que debe saber** es lo que pones en [su escritorio](what-does-ai-remember.md). No puede adivinar los nombres de tus carpetas.
 3. **Sus herramientas** son lo que puede tocar. Dale solo lo que la tarea necesita. Mientras menos pueda tocar, más pequeño será un error.
-4. **Cuándo debe preguntarte** es una regla. La IA puede sonar segura y equivocarse al mismo tiempo, así que pídele que se detenga antes de hacer algo difícil de deshacer.
+4. **Cuándo debe preguntarte** es una regla. La IA puede [sonar segura y equivocarse](why-does-ai-make-things-up.md) al mismo tiempo, así que pídele que se detenga antes de hacer algo difícil de deshacer.
 5. **Cómo lo revisas** es [tu lista para calificar](how-do-we-know-it-did-well.md). Decide ahora qué significa "bien hecho", antes de ver el resultado.
 
 ## 2. Pon un candado de verdad
@@ -400,5 +400,122 @@ Los modelos más nuevos ya saben esta, pero todavía pueden equivocarse de la mi
 - **Los asistentes de chat tuvieron más lecciones.** También los entrenaron para responder preguntas y seguir instrucciones.`,
     one: 'La IA escribe un pedacito a la vez, y cada vez adivina qué sigue.',
     src: 'La oración del pan y los juegos son ejemplos inventados en español. Los porcentajes de Australia son reales: vienen de GPT-2, un modelo de lenguaje pequeño publicado en 2019, y se lo preguntamos en inglés. [Mira cómo los obtuvimos](../../data/README.md) (en inglés).',
+  },
+  'what-is-an-embedding': {
+    from: '120df83417e6',
+    title: "¿Qué es un embedding?",
+    strip:
+      'Cómic de cuatro viñetas numeradas. 1: gato recibe un lugar en el mapa. 2: perro y cachorro viven cerca de gato; auto y camión viven lejos. 3: la dirección de gato es una lista de números. 4: con números, la IA puede medir que gato y perro están cerca, y que gato y auto están lejos.',
+    answer: 'Es la dirección de una palabra en un mapa donde las palabras parecidas viven cerca.',
+    alt: 'Un mapa de palabras: gato y perro están cerca, los vehículos están en otra esquina, la comida en una tercera, y cachorro llega junto a perro.',
+    explain: `El número de un [token](what-is-a-token.md) es solo una etiqueta. No dice que "gato" y "perro" se parecen. La IA necesita algo mejor: un lugar en un mapa.
+
+Imagina que cada palabra tiene una casa ahí. Gato y perro viven en la misma calle. Los autos, los camiones y los buses viven en otra esquina, y la comida tiene la suya. Cuando llega "cachorro", recibe una casa junto a "perro".
+
+¿Cómo sabe la IA dónde ponerlas? Mientras practica con mucho texto, las palabras que aparecen en oraciones parecidas terminan cerca. La dirección de una palabra se llama *embedding*, y es una lista de números. Esta tiene 768, y la de "gato" empieza con 0.010, 0.037, 0.164. Con números, una computadora puede medir qué tan cerca están dos palabras.
+
+Las distancias y los números son reales. Los medimos con las palabras en inglés, y aquí las ves traducidas.`,
+    body: `## Te toca
+
+¿Qué palabra vive más cerca de "feliz"?
+
+- sonrisa
+- triste
+- cachorro
+- pastel
+
+Elige una y piensa por qué. Esto es lo que dice el mapa.
+
+### La respuesta
+
+{{near-happy | Cercanía a feliz: triste 0.55, sonrisa 0.45, cachorro 0.33, pastel 0.31.}}
+
+**¡Triste!** Es una sorpresa, porque significa lo contrario. Una barra más larga es un vecino más cercano.
+
+Piensa en cómo usamos las dos palabras: "me siento feliz", "me siento triste", "un final feliz", "un final triste". Puedes cambiar una por la otra y la oración sigue funcionando. El mapa se hace con las oraciones que rodean a cada palabra. Por eso, las palabras que comparten oraciones viven cerca, aunque signifiquen lo contrario.
+
+## Dónde deja de funcionar el mapa
+
+- **Cerca no quiere decir igual.** Quiere decir "se usa de una manera parecida". Los contrarios pueden ser vecinos.
+- **El mapa real no es plano.** Este tiene 768 direcciones. Lo aplastamos en dos para dibujarlo, así que algunas distancias cambiaron.
+- **Nadie lo dibuja a mano.** Esos números también son perillas, y se mueven mientras la máquina [aprende](how-does-a-machine-learn.md).
+- **Algunas palabras tienen dos vidas.** Un "banco" sirve para sentarse o para guardar dinero, pero empieza con una sola dirección. La [siguiente pregunta](what-does-a-transformer-do.md) muestra cómo ayuda la oración.`,
+    one: 'Un embedding convierte una palabra en números, y las palabras parecidas reciben números parecidos.',
+    src: 'El mapa y los números son reales. Vienen de GPT-2, un modelo de lenguaje pequeño publicado en 2019, y se midieron con las palabras en inglés: *happy*, *sad*, *cat* y las demás. 1.00 quiere decir la misma dirección. [Mira cómo los obtuvimos](../../data/README.md) (en inglés).',
+  },
+  'what-does-a-transformer-do': {
+    from: '652cdd76b7fc',
+    title: "¿Qué hace un transformer?",
+    strip:
+      'Cómic de cuatro viñetas numeradas. La oración es: El gato durmió todo el día porque estaba cansado. 1: la palabra cansado necesita ayuda: ¿quién? 2: mira las otras palabras. 3: gato es la que más importa, con 83%. 4: ahora sabe que se trata del gato.',
+    answer: 'Deja que cada palabra mire a las otras, para encontrar las que importan.',
+    alt: 'En la oración El gato durmió todo el día porque estaba cansado, la palabra cansado mira las palabras anteriores, sobre todo gato.',
+    explain: `Lee esta oración: "El gato durmió todo el día porque estaba cansado". ¿Quién está cansado? Tú sabes que es el gato. Pero en [el mapa](what-is-an-embedding.md), "cansado" tiene la misma dirección en todas las oraciones, y esa dirección no dice quién está cansado. Necesita ayuda de las otras palabras.
+
+Entonces "cansado" mira las palabras anteriores y pregunta cuáles importan. "Gato" recibe 83% de su atención, y las demás reciben muy poca. Luego "cansado" toma algo de información de "gato" y se la lleva. Cada palabra de la oración hace lo mismo, muchas veces, y cada vez el significado queda más claro.
+
+Un *transformer* es un [equipo de ayudantes](what-is-a-neural-network.md) construido alrededor de esta idea. Es la T de "GPT". Después de tantas miradas, está listo para adivinar la [siguiente palabra](how-does-ai-write.md).
+
+Esta oración y su 83% son un ejemplo inventado, para que lo veas en español.`,
+    body: `## Te toca
+
+Solo cambian las últimas palabras. ¿De quién habla cada oración?
+
+{{who-is-it | 1. La osa no cabe en la tienda de campaña porque es muy grande. 2. La osa no cabe en la tienda de campaña porque es muy pequeña.}}
+
+### La respuesta
+
+1. Muy grande: **la osa**.
+2. Muy pequeña: **la tienda**.
+
+Una osa grande no cabe, y en una tienda pequeña no hay espacio. La gramática no te dio ninguna pista, porque "osa" y "tienda" son femeninas las dos. Usaste "grande" y "pequeña", junto con "no cabe", para decidir de quién se hablaba.
+
+Un transformer hace algo parecido, y se llama *atención*.
+
+## Dónde deja de funcionar la comparación
+
+- **Mirar es hacer una suma.** Cada palabra les da puntos a las otras, y mezcla más de las que tienen más puntos.
+- **Hay muchas maneras de mirar.** El GPT-2 pequeño tiene 144 "miradores". En la versión en inglés de esta oración, uno de ellos une "it", la palabra que habla del gato, con "cat", que es gato. Muchos otros son difíciles de explicar.
+- **Cuando la IA escribe, las palabras solo miran hacia atrás.** Las siguientes todavía no existen. Otros transformers, hechos para leer, miran hacia los dos lados.
+- **En realidad, las palabras son [tokens](what-is-a-token.md).** Una palabra larga puede ser dos o tres pedazos, y cada pedazo mira a su alrededor.`,
+    one: 'Un transformer entiende cada palabra mirando las palabras que la rodean.',
+    src: 'La oración en español y su 83% son un ejemplo inventado. Los 144 miradores son reales: son los de GPT-2, un modelo de lenguaje pequeño publicado en 2019. [Mira cómo lo medimos en inglés](../../data/README.md) (en inglés).',
+  },
+  'why-does-ai-make-things-up': {
+    from: 'a99e035f0035',
+    title: "¿Por qué la IA inventa cosas?",
+    strip:
+      'Cómic de cuatro viñetas numeradas. 1: nadie ha caminado en Marte. 2: a la oración, la primera persona que caminó en Marte fue, le falta el final. 3: el robot agrega lo que suena bien, un hombre llamado John Glenn. 4: es falso. Sería mejor decir: no lo sé.',
+    answer: 'Su juego es continuar la oración, no comprobar si es verdad.',
+    alt: 'Nadie ha caminado en Marte, pero el robot continúa la oración y escribe que fue un hombre llamado John Glenn. Es falso.',
+    explain: `Nadie ha caminado en Marte. Pero dale al robot el comienzo de una oración, "La primera persona que caminó en Marte fue", y hará lo de siempre: buscar palabras que queden bien. Después de una oración como esa, queda bien un nombre.
+
+Eligió a John Glenn. Fue un astronauta de verdad, y por eso suena bien. Pero nunca fue a Marte. El robot no se dio cuenta, porque su juego es [completar oraciones](how-does-ai-write.md), y nada en ese juego comprueba los datos. Una respuesta mejor sería "Nadie", o "No lo sé".
+
+Cuando la IA inventa algo y lo dice como si fuera verdad, la gente lo llama *alucinación*.
+
+Esta respuesta es real. Se la pedimos a un robot en inglés, y aquí la ves traducida.`,
+    body: `## Te toca
+
+Una de estas oraciones es falsa. ¿Puedes encontrarla solo por cómo *suena*?
+
+{{one-is-false | A. Los pulpos tienen tres corazones. B. La Gran Muralla China se ve desde la Luna. C. Las abejas ven colores que tú no puedes ver.}}
+
+### La respuesta
+
+**La B es falsa.** Es una historia famosa, pero [la muralla es difícil de ver incluso desde una órbita baja](https://www.nasa.gov/image-article/great-wall) (en inglés), y la Luna está mucho más lejos.
+
+La A y la C son verdaderas. Si encontraste la B, fue porque ya sabías algo del tema, no porque sonara distinta. Las tres oraciones son cortas, claras y seguras.
+
+Así son las respuestas inventadas. La voz no cambia cuando el dato está mal, así que la única manera de saberlo es comprobarlo.
+
+## Dónde deja de funcionar la comparación
+
+- **No está mintiendo.** Para mentir, tienes que saber la verdad y esconderla. El robot solo adivina.
+- **Lo premiaron por adivinar.** En muchos exámenes, dejar la respuesta en blanco da cero puntos, y adivinar puede dar uno. [Unos investigadores piensan](https://arxiv.org/abs/2509.04664) (en inglés) que esta es una de las razones por las que la IA sigue adivinando.
+- **Lo poco conocido es más riesgoso.** Ha leído muchas veces sobre la llegada a la Luna. Es probable que haya leído muy poco sobre tu calle.
+- **Puedes bajar el riesgo.** Dale la página correcta para leer ([pregunta 9](what-is-rag.md)), pídele sus fuentes y ábrelas, y dile que está bien responder "no lo sé".`,
+    one: 'Sonar seguro y tener razón son dos cosas distintas.',
+    src: 'La oración de Marte es real, traducida del inglés. Es lo que escribe GPT-2, un modelo de lenguaje pequeño publicado en 2019, cuando siempre elige su pedazo favorito. Los modelos más nuevos cometen este error con menos frecuencia. [Mira cómo la obtuvimos](../../data/README.md) (en inglés).',
   },
 };

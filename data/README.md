@@ -34,6 +34,9 @@ GPT-2 learned mostly from English text, so not every example works in Spanish. E
 
 - **Lesson 3, tokens: real.** The pieces and numbers of the Spanish words come from the same tokenizer. You can cut them again in the game of that lesson, and `npm test --prefix site` checks them.
 - **Lesson 4, writing: invented, except Australia.** The sentence of the drawing, the word game and the endings of the surprise dial were written by us. The dial does use the real formula. The answer about Australia is the real one, asked in English.
+- **Lesson 5, embeddings: real.** The distances and the numbers were measured with the English words, and the page shows them translated.
+- **Lesson 6, transformer: invented.** Spanish leaves out the word "it", so the lesson uses another sentence, and its 83% is an example. The 144 "lookers" of GPT-2 are real.
+- **Lesson 7, making things up: real.** GPT-2 answered in English, and the page shows the answer translated.
 
 ## Good to know
 

@@ -24,7 +24,7 @@ Cuando chateas con una IA, todo va a su escritorio: lo que escribes y lo que ell
 
 Pero el escritorio tiene un límite. Aquí caben cuatro notas. Cuando preguntas "¿Cómo me llamo?", tu pregunta necesita un lugar, y la nota más vieja se cae. Esa nota decía "Soy Ana". El robot no es maleducado: tu nombre ya no está frente a él.
 
-¿Por qué no usar un escritorio sin límites? Porque cada palabra mira a las demás. Con el doble de palabras, hay mucho más que el doble de miradas.
+¿Por qué no usar un escritorio sin límites? Porque [cada palabra mira a las demás](what-does-a-transformer-do.md). Con el doble de palabras, hay mucho más que el doble de miradas.
 
 ## Te toca
 
@@ -55,4 +55,4 @@ Si es importante, asegúrate de que esté en el escritorio.
 
 ---
 
-[Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Qué es RAG? →](what-is-rag.md)
+[← ¿Por qué la IA inventa cosas?](why-does-ai-make-things-up.md) · [Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Qué es RAG? →](what-is-rag.md)

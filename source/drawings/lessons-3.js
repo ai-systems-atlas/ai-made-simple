@@ -1,5 +1,6 @@
 // Drawings of lessons 7, 8 and 9. setSeed picks how the crayon lines shake: see generate.js.
 const K = require('./scene');
+const { own, byLang } = require('../text/languages');
 const {
   setSeed,
   s,
@@ -90,33 +91,34 @@ const shelf = (x, y, hot) =>
     .join('') + L(`M${x - 420} ${y + 218}H${x + 20}`, { w: 8 });
 module.exports = {
   'why-does-ai-make-things-up'() {
-    const st = ['The', 'first', 'person', 'to', 'walk', 'on', 'Mars', 'was'],
-      w = (...e) => line(430, 120, 1000, [...st, ...e]);
-    const W1 = st.map(t => [t]);
-    const base = (extra = [], y = 60) => line(430, y, 1000, [...W1, ...extra], 44);
+    // GPT-2 answered in English. The Spanish drawing shows that answer translated, and the lesson says so.
+    const { start, adds, max } = byLang({
+      en: { start: 'The first person to walk on Mars was', adds: 'a man named', max: 1000 },
+      es: { start: 'La primera persona que caminó en Marte fue', adds: 'un hombre llamado', max: 1150 },
+    });
+    const cards = (text, color) => text.split(' ').map(t => [own(t), color]);
+    const W1 = cards(start),
+      name = ['John', 'Glenn', '.'].map(t => [own(t), 'bad']);
+    const base = (extra = [], y = 60) => line(430, y, max, [...W1, ...extra], 44);
     lesson(
       'why-does-ai-make-things-up',
       'Nobody has walked on Mars. The robot continues the sentence anyway and writes the name John Glenn, which sounds right but is false.',
       qcard,
       [
-        ['Nobody has walked on Mars.', mars + T(430, 180, 'People there so far:', 52) + T(840, 196, '0', 110, { f: C })],
+        ['Nobody has walked on Mars.', mars + T(430, 180, 'People there so far:', 52) + T(Math.max(840, 455 + W('People there so far:', 52)), 196, '0', 110, { f: C })],
         ['But the sentence is not finished.', mars + base([['?', 'gap']])],
         [
           'The robot adds what sounds right.',
           mars +
-            base([
-              ['a', 'hot'],
-              ['man', 'hot'],
-              ['named', 'hot'],
-            ]),
+            base(cards(adds, 'hot')),
         ],
         [
           'A real astronaut. A false story.',
-          mars + base([['a'], ['man'], ['named'], ['John', 'bad'], ['Glenn', 'bad'], ['.', 'bad']]),
+          mars + base([...cards(adds), ...name]),
         ],
         [
           'It sounds just as sure as a fact.',
-          mars + base([['a'], ['man'], ['named'], ['John', 'bad'], ['Glenn', 'bad'], ['.', 'bad']]) + no(960, 315, 1.8),
+          mars + base([...cards(adds), ...name]) + no(960, 315, 1.8),
         ],
         ['Better: "I don\'t know."', mars + say(520, 150, "Nobody has. Or: I don't know!", 'ok', 44)],
       ],

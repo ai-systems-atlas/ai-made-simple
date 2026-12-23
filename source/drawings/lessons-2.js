@@ -308,14 +308,14 @@ module.exports = {
           'Similar words live close.',
           mini +
             q(100, 150, 'cat') +
-            q(200, 190, 'dog', 'hot') +
+            q(Math.max(200, 104 + (tagW('cat', 38) + tagW('dog', 38)) / 2), 190, 'dog', 'hot') +
             q(118, 262, 'puppy', 'hot') +
             q(420, 160, 'car') +
             q(480, 236, 'truck'),
         ],
         [
           'The address is numbers.',
-          tag(34, 110, 'cat', 'hot', 50) + T(150, 164, 'lives at', 46) + tag(34, 212, '0.010, 0.037, 0.164 ...', 'sheet', 46),
+          tag(34, 110, 'cat', 'hot', 50) + T(Math.max(150, 46 + tagW('cat', 50)), 164, 'lives at', 46) + tag(34, 212, '0.010, 0.037, 0.164 ...', 'sheet', 46),
         ],
         [
           'So it can measure.',
@@ -349,13 +349,28 @@ module.exports = {
     );
   },
   'what-does-a-transformer-do'() {
-    const ws = ['The', 'cat', 'slept', 'all', 'day', 'because', 'it', 'was', 'tired'],
-      pos = [];
+    // "It" has no twin in Spanish, so that sentence asks who is tired. In English the 83% is real, in Spanish it is an example.
+    // `asks` is the word that looks back, `second` the first word of the second row, and `links` what the other words look at.
+    const { ws, asks, second, links } = byLang({
+      en: {
+        ws: ['The', 'cat', 'slept', 'all', 'day', 'because', 'it', 'was', 'tired'],
+        asks: 6,
+        second: 5,
+        links: [[2, 1, 90], [4, 3, 70], [4, 2, 120], [1, 0, 60], [8, 7, 55], [8, 6, 95], [6, 5, 70]],
+      },
+      es: {
+        ws: ['El', 'gato', 'durmió', 'todo', 'el', 'día', 'porque', 'estaba', 'cansado'],
+        asks: 8,
+        second: 6,
+        links: [[2, 1, 90], [5, 4, 60], [5, 2, 120], [1, 0, 60], [8, 7, 55], [8, 6, 95]],
+      },
+    });
+    const pos = [];
     let x = 430,
       y = 190;
     ws.forEach((w, i) => {
-      const q = tagW(w, 44);
-      if (i == 5) {
+      const q = tagW(own(w), 44);
+      if (i == second) {
         x = 430;
         y = 340;
       }
@@ -363,11 +378,19 @@ module.exports = {
       x += q + 18;
     });
     const cards = (h = {}) =>
-      ws.map((w, i) => (h.only && i > h.only ? '' : tag(pos[i][0], pos[i][1], w, h[i] || 'sheet', 44))).join('');
+      ws.map((w, i) => (h.only && i > h.only ? '' : tag(pos[i][0], pos[i][1], own(w), h[i] || 'sheet', 44))).join('');
     const mid = i => pos[i][0] + pos[i][2] / 2;
     const look = (i, w, c = 'red') =>
-      `<path d="M${mid(6)} ${pos[6][1] - 4}C${mid(6)} 285 ${mid(i)} 300 ${mid(i)} ${pos[i][1] + 72}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linecap="round"/>`;
-    const back = `<path d="M${mid(6) - 10} ${pos[6][1] - 4}C${mid(6) - 20} 318 ${mid(5)} 318 ${mid(5)} ${pos[5][1] - 4}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/>`;
+      `<path d="M${mid(asks)} ${pos[asks][1] - 4}C${mid(asks)} 285 ${mid(i)} 300 ${mid(i)} ${pos[i][1] + 72}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linecap="round"/>`;
+    const before = ws.map((_, i) => i).slice(0, second);
+    const back = ws
+      .map((_, i) => i)
+      .slice(second, asks)
+      .map(
+        i =>
+          `<path d="M${mid(asks) - 10} ${pos[asks][1] - 4}C${mid(asks) - 20} 318 ${mid(i)} 318 ${mid(i)} ${pos[i][1] - 4}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/>`,
+      )
+      .join('');
     const glass = at(268, 108, 0.9, L('M10 10L30 34', { w: 8 }), s(el(-4, -6, 21), '', { w: 4 }));
     const arcs = (a, b, h) =>
       `<path d="M${mid(a)} ${pos[a][1] - 4}C${mid(a)} ${pos[a][1] - h} ${mid(b)} ${pos[b][1] - h} ${mid(b)} ${pos[b][1] - 4}" fill="none" stroke="var(--red)" stroke-width="4"/>`;
@@ -377,30 +400,23 @@ module.exports = {
       glass,
       [
         ['Every word sits in a class.', cards()],
-        ['"It" asks: who am I?', cards({ 6: 'hot', only: 6 }) + say(840, 40, 'Who am I?', 'sheet', 44)],
-        ['It looks at the words before.', [0, 1, 2, 3, 4].map(i => look(i, 3)).join('') + back + cards({ 6: 'hot', only: 6 })],
+        ['"It" asks: who am I?', cards({ [asks]: 'hot', only: asks }) + say(840, 40, 'Who am I?', 'sheet', 44)],
+        ['It looks at the words before.', before.map(i => look(i, 3)).join('') + back + cards({ [asks]: 'hot', only: asks })],
         [
           'One word matters most: cat.',
           look(1, 14) +
             look(0, 4) +
             look(2, 3) +
-            cards({ 6: 'hot', 1: 'hot', only: 6 }) +
+            cards({ [asks]: 'hot', 1: 'hot', only: asks }) +
             T(mid(1), 160, '83%', 50, { f: C, a: 0.5 }),
         ],
         [
           'Now "it" knows about the cat.',
-          cards({ 6: 'ok', 1: 'ok', only: 6 }) + at(mid(1), 120, 1.5, cat(0, 0, 1)) + at(mid(6), 452 - 150, 0.9, cat(0, 0, 1)),
+          cards({ [asks]: 'ok', 1: 'ok', only: asks }) + at(mid(1), 120, 1.5, cat(0, 0, 1)) + at(mid(asks), 452 - 150, 0.9, cat(0, 0, 1)),
         ],
         [
           'Every word does this, many times.',
-          arcs(2, 1, 90) +
-            arcs(4, 3, 70) +
-            arcs(4, 2, 120) +
-            arcs(1, 0, 60) +
-            arcs(8, 7, 55) +
-            arcs(8, 6, 95) +
-            arcs(6, 5, 70) +
-            cards(),
+          links.map(l => arcs(...l)).join('') + cards(),
         ],
       ],
       { key: 3 },
@@ -410,8 +426,8 @@ module.exports = {
       let a = 34,
         b = 110;
       ws.forEach((w, i) => {
-        const v = W(w, 40) + 22;
-        if (i == 5) {
+        const v = W(own(w), 40) + 22;
+        if (i == second) {
           a = 70;
           b = 236;
         }
@@ -424,24 +440,24 @@ module.exports = {
           .map(
             (w, i) =>
               box(sp[i][0], sp[i][1], sp[i][2], 60, h[i] || 'sheet', 10) +
-              T(sp[i][0] + sp[i][2] / 2, sp[i][1] + 43, w, 40, { a: 0.5 }),
+              T(sp[i][0] + sp[i][2] / 2, sp[i][1] + 43, own(w), 40, { a: 0.5 }),
           )
           .join(''),
       sm = i => sp[i][0] + sp[i][2] / 2;
     const sl = (i, w) =>
-      `<path d="M${sm(6)} 236C${sm(6)} 200 ${sm(i)} 205 ${sm(i)} 170" fill="none" stroke="var(--red)" stroke-width="${w}" stroke-linecap="round"/>`;
+      `<path d="M${sm(asks)} 236C${sm(asks)} 200 ${sm(i)} 205 ${sm(i)} 170" fill="none" stroke="var(--red)" stroke-width="${w}" stroke-linecap="round"/>`;
     strip(
       'what-does-a-transformer-do',
       'In The cat slept all day because it was tired, the word it looks at the words before it, mostly at cat.',
       glass,
       [
-        ['"It" needs help.', sc({ 6: 'hot' }) + say(275, 365, 'Who is "it"?', 'sheet', 44)],
-        ['It looks at the others.', [0, 1, 2, 3, 4].map(i => sl(i, 3)).join('') + sc({ 6: 'hot' })],
+        ['"It" needs help.', sc({ [asks]: 'hot' }) + say(275, 365, 'Who is "it"?', 'sheet', 44)],
+        ['It looks at the others.', before.map(i => sl(i, 3)).join('') + sc({ [asks]: 'hot' })],
         [
           'One word matters most.',
-          sl(1, 12) + sl(0, 3) + sl(2, 3) + sc({ 6: 'hot', 1: 'hot' }) + T(300, 420, 'cat: 83%', 56, { f: C }),
+          sl(1, 12) + sl(0, 3) + sl(2, 3) + sc({ [asks]: 'hot', 1: 'hot' }) + T(300, 420, 'cat: 83%', 56, { f: C }),
         ],
-        ['Now it knows.', sc({ 6: 'ok', 1: 'ok' }) + at(410, 430, 1.9, cat(0, 0, 1))],
+        ['Now it knows.', sc({ [asks]: 'ok', 1: 'ok' }) + at(410, 430, 1.9, cat(0, 0, 1))],
       ],
     );
     save(
