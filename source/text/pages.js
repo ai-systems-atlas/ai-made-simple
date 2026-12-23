@@ -25,6 +25,24 @@ const I = [
   ['create-your-own-agent', 'Create your own agent', 'You explain the job, AI writes the code'],
 ];
 const L = require('./lessons.js').text;
+const { LANGS } = require('./languages');
+// The words that every lesson has.
+const WORDS = {
+  en: { name: 'English', story: 'The same story, one step at a time:', happening: 'What is happening?', remember: 'Remember one thing' },
+  es: { name: 'Español', story: 'La misma historia, paso a paso:', happening: '¿Qué está pasando?', remember: 'Recuerda una cosa' },
+};
+// "English | Español", only in the lessons that exist in more than one language.
+const languages = (slug, here) => {
+  const all = ['en', ...Object.keys(LANGS).filter(l => LANGS[l].text[slug])];
+  if (all.length < 2) return '';
+  const up = here === 'en' ? '../' : '../../';
+  return `${all.map(l => (l === here ? WORDS[l].name : `[${WORDS[l].name}](${up}${l === 'en' ? '' : `${l}/`}lessons/${slug}.md)`)).join(' | ')}\n\n`;
+};
+const page = (lang, slug, title, l, links) => {
+  const w = WORDS[lang],
+    b = lang === 'en' ? '../assets/' : `../../assets/${lang}/`;
+  return `${languages(slug, lang)}# ${title}\n\n${l.answer}\n\n${P(b, l.img || slug, l.alt)}\n\n${l.strip ? `${w.story}\n\n${PS(b, (l.img || slug) + '-steps', l.strip)}\n\n` : ''}## ${w.happening}\n\n${l.explain}\n\n${l.body.trim().replace(/\{\{(\S+) \| (.+?)\}\}/g, (_, n, a) => P(b, n, a))}\n\n## ${w.remember}\n\n${l.one}\n\n${l.src ? `<sub>${l.src}</sub>\n\n` : ''}---\n\n${links}\n`;
+};
 const ready = i => !!L[I[i][0]];
 const next = i => {
   const a = i ? I[i - 1] : 0,
@@ -37,14 +55,23 @@ const next = i => {
     .filter(Boolean)
     .join(' · ');
 };
+// In another language, only the lessons that are already there. The home page is still in English.
+const nextIn = (lang, i) => {
+  const t = LANGS[lang].text,
+    [a, b] = [I[i - 1], I[i + 1]].map(x => x && t[x[0]] && [x[0], t[x[0]].title]);
+  return [a && `[← ${a[1]}](${a[0]}.md)`, { es: '[Todas las preguntas (en inglés)](../../README.md#the-path)' }[lang], b && `[${b[1]} →](${b[0]}.md)`]
+    .filter(Boolean)
+    .join(' · ');
+};
 function writePages() {
   for (const [i, [slug, title]] of I.entries()) {
     const l = L[slug];
     if (!l) continue;
-    write(
-      path.join(LESSONS, `${slug}.md`),
-      `# ${title}\n\n${l.answer}\n\n${P('../assets/', l.img || slug, l.alt)}\n\n${l.strip ? `The same story, one step at a time:\n\n${PS('../assets/', (l.img || slug) + '-steps', l.strip)}\n\n` : ''}## What is happening?\n\n${l.explain}\n\n${l.body.trim().replace(/\{\{(\S+) \| (.+?)\}\}/g, (_, n, a) => P('../assets/', n, a))}\n\n## Remember one thing\n\n${l.one}\n\n${l.src ? `<sub>${l.src}</sub>\n\n` : ''}---\n\n${next(i)}\n`,
-    );
+    write(path.join(LESSONS, `${slug}.md`), page('en', slug, title, l, next(i)));
+    for (const lang in LANGS) {
+      const o = LANGS[lang].text[slug];
+      if (o) write(path.join(ROOT, lang, 'lessons', `${slug}.md`), page(lang, slug, o.title, o, nextIn(lang, i)));
+    }
   }
   // README: a welcome, then the questions in four stages
   const G = [

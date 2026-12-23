@@ -1,10 +1,14 @@
 // On a small screen, a button under each drawing opens it large. Two fingers or the + and − buttons change the size.
 {
+  const t = {
+    en: { large: 'Large drawing', smaller: 'Smaller', larger: 'Larger', close: 'Close', see: 'See it larger' },
+    es: { large: 'Dibujo grande', smaller: 'Más pequeño', larger: 'Más grande', close: 'Cerrar', see: 'Ver más grande' },
+  }[document.documentElement.lang];
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const box = document.createElement('dialog');
   box.className = 'zoom';
-  box.setAttribute('aria-label', 'Large drawing');
-  box.innerHTML = `<div class="row"><button id="smaller" aria-label="Smaller">−</button><button id="larger" aria-label="Larger">+</button><button id="close">Close</button></div><div class="stage" tabindex="0"></div>`;
+  box.setAttribute('aria-label', t.large);
+  box.innerHTML = `<div class="row"><button id="smaller" aria-label="${t.smaller}">−</button><button id="larger" aria-label="${t.larger}">+</button><button id="close">${t.close}</button></div><div class="stage" tabindex="0"></div>`;
   document.body.append(box);
   const [smaller, larger, close] = box.querySelectorAll('button'), stage = box.querySelector('.stage');
   const place = document.createComment(''), SIZES = [1, 1.5, 2.2, 3.2, 4.5];
@@ -50,8 +54,8 @@
     button.className = 'enlarge';
     // On a phone, a comic is already in one column and easy to read.
     if (d.querySelector('source[srcset*="-tall-"]')) button.classList.add('comic');
-    button.innerHTML = `${icon('M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3M15.5 15.5L21 21M7 10H13M10 7V13')}See it larger`;
-    button.setAttribute('aria-label', `See it larger: ${d.querySelector('svg[role=img]')?.getAttribute('aria-label') || d.querySelector('img').alt}`);
+    button.innerHTML = `${icon('M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3M15.5 15.5L21 21M7 10H13M10 7V13')}${t.see}`;
+    button.setAttribute('aria-label', `${t.see}: ${d.querySelector('svg[role=img]')?.getAttribute('aria-label') || d.querySelector('img').alt}`);
     button.onclick = () => open(d, button);
     d.after(button);
   }

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const slug = title => title.toLowerCase().replace(/<.*?>|[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
+export const slug = title => title.toLowerCase().replace(/<.*?>|[^\p{L}\p{N}_\s-]/gu, '').trim().replace(/\s+/g, '-');
 
 // The same letters, also in upper and lower case: a Mac forgives README.MD, a web server does not.
 function exists(file) {
@@ -19,7 +19,7 @@ const inside = (dir, file) => !path.relative(dir, file).startsWith('..');
 export function checkSource(root) {
   const problems = [];
   const lessons = list(path.join(root, 'lessons'), '.md').map(f => f.slice(0, -3));
-  const pages = ['README.md', ...lessons.map(l => `lessons/${l}.md`)];
+  const pages = ['README.md', ...lessons.map(l => `lessons/${l}.md`), ...list(path.join(root, 'es', 'lessons'), '.md').map(f => `es/lessons/${f}`)];
   const text = Object.fromEntries(pages.map(p => [p, fs.readFileSync(path.join(root, p), 'utf8')]));
   const headings = page => [...text[page].matchAll(/^#+ (.+)$/gm)].map(m => slug(m[1]));
 
@@ -53,7 +53,7 @@ export function checkSource(root) {
 // The finished pages. Everything they use must be inside the folder, so it can be moved or published alone.
 export function checkSite(out) {
   const problems = [];
-  const pages = ['index.html', ...list(path.join(out, 'lessons'), '.html').map(f => `lessons/${f}`)].filter(p => {
+  const pages = ['index.html', ...list(path.join(out, 'lessons'), '.html').map(f => `lessons/${f}`), ...list(path.join(out, 'es', 'lessons'), '.html').map(f => `es/lessons/${f}`)].filter(p => {
     if (exists(path.join(out, p))) return true;
     problems.push(`_site/${p} is missing`);
   });
@@ -71,7 +71,7 @@ export function checkSite(out) {
     for (const link of new Set([...text[page].matchAll(/ (?:src|srcset|href)="([^"]*)"/g)].map(m => m[1]))) if (!/^#[\w-]$/.test(link)) look(page, link);
     const ids = [...text[page].replace(/<svg[\s\S]*?<\/svg>/g, '').matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
     for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) problems.push(`_site/${page}: two things are called "${id}", so one of them will not work`);
-    const sections = [...text[page].matchAll(/<section id="([\w-]+)"(?: data-after="([^"]*)")?/g)];
+    const sections = [...text[page].matchAll(/<section id="([^"]+)"(?: data-after="([^"]*)")?/g)];
     sections.forEach(([, , after], i) => { if (after && sections[i - 1]?.[1] !== after) problems.push(`_site/${page}: the game is not after "${after}"`); });
   }
   for (const [file, css] of Object.entries(styles)) for (const [, link] of css.matchAll(/url\(["']?([^"')]+)/g)) look(file, link);

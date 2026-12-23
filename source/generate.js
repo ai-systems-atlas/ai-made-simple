@@ -2,6 +2,7 @@
 //   npm run generate
 const { count } = require('./files');
 const { setSeed } = require('./drawings/crayon');
+const { LANGS, setLang, older } = require('./text/languages');
 
 // The crayon lines shake a little, by chance. Each drawing starts from its own number,
 // so it always comes out the same, and changing one drawing doesn't move the others.
@@ -36,10 +37,19 @@ const drawings = {
   games: require('./drawings/games'),
 };
 
-require('./text/pages').writePages();
-for (const [name, draw] of Object.entries(drawings)) {
+const { I, writePages } = require('./text/pages');
+writePages();
+const make = (name, draw) => {
   if (!SEEDS[name]) throw Error(`Give "${name}" a number in SEEDS, for example ${Math.max(...Object.values(SEEDS)) + 1000}`);
   setSeed(SEEDS[name]);
   draw();
+};
+for (const [name, draw] of Object.entries(drawings)) make(name, draw);
+// The same drawings, with the same crayon lines and other words.
+for (const [lang, { text }] of Object.entries(LANGS)) {
+  setLang(lang);
+  for (const slug of Object.keys(text)) if (drawings[slug]) make(slug, drawings[slug]);
 }
+setLang('en');
+for (const w of older(Object.fromEntries(I))) console.warn(`Warning: ${w}`);
 console.log(`${count.changed} files written, ${count.same} already up to date`);

@@ -1,6 +1,10 @@
 // Back, pause, next and speed for the animated drawing.
 // Without this script the drawing still plays by itself.
 {
+  const t = {
+    en: { of: (n, all) => `${n} of ${all}`, step: 'Step', pause: 'Pause', play: 'Play' },
+    es: { of: (n, all) => `${n} de ${all}`, step: 'Paso', pause: 'Pausa', play: 'Seguir' },
+  }[document.documentElement.lang];
   const $ = id => document.getElementById(id);
   const player = $('player');
   const frames = [...player.querySelectorAll('.f')];
@@ -11,13 +15,13 @@
 
   const show = aloud => {
     frames.forEach((f, i) => f.classList.toggle('on', i === step));
-    $('count').textContent = `${step + 1} of ${frames.length}`;
-    if (aloud) $('say').textContent = `Step ${step + 1} of ${frames.length}. ${frames[step].dataset.say || ''}`;
+    $('count').textContent = t.of(step + 1, frames.length);
+    if (aloud) $('say').textContent = `${t.step} ${t.of(step + 1, frames.length)}. ${frames[step].dataset.say || ''}`;
   };
   const run = () => {
     clearTimeout(timer);
     player.classList.toggle('paused', !playing);
-    $('play').querySelector('span').textContent = playing ? 'Pause' : 'Play';
+    $('play').querySelector('span').textContent = playing ? t.pause : t.play;
     $('play').querySelector('path').setAttribute('d', playing ? 'M6 4H10V20H6ZM14 4H18V20H14Z' : 'M7 4L18 12L7 20Z');
     if (playing) timer = setTimeout(() => { go(1); run(); }, stepTime * speed);
   };

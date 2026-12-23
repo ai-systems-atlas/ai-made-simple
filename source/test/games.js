@@ -1,7 +1,6 @@
 // The dynamic games of lessons 1, 2, 3, 4, 9, 10 and 12: win, lose, fix, try again, start over in the middle, no X in a win.
 const { chromium } = require('playwright'),
-  { SITE, FOLDER, PICTURES } = require('./where');
-const only = process.argv[2];
+  { SITE, LANG, ONLY: only, PLACE, LESSONS, leftovers, words: t } = require('./where');
 (async () => {
   const b = await chromium.launch();
   let n = 0,
@@ -16,10 +15,11 @@ const only = process.argv[2];
   const MODES = [
     {},
     { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, colorScheme: 'dark' },
-    { reducedMotion: 'reduce' },
+    { reducedMotion: 'reduce', colorScheme: 'dark' },
+    { reducedMotion: 'reduce', viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true },
   ];
   for (const [mi, o] of MODES.entries()) {
-    const M = ['pc', 'phone', 'still'][mi];
+    const M = LANG + ' ' + ['pc', 'phone', 'still', 'still phone'][mi];
     const open = async L => {
       const x = await b.newContext({ viewport: { width: 1100, height: 950 }, ...o }),
         p = await x.newPage();
@@ -27,7 +27,7 @@ const only = process.argv[2];
       p.on('pageerror', e => ok(p.L + ' error ' + e.message, false));
       p.on('console', m => m.type() == 'error' && ok(p.L + ' console ' + m.text(), false));
       await p.clock.install();
-      await p.goto(SITE + `lessons/${L}.html`);
+      await p.goto(SITE + `${PLACE}${L}.html`);
       await p.waitForTimeout(80);
       p.R = p.R || '#game ';
       p.tap = s => p.dispatchEvent(p.R + s, 'click');
@@ -70,7 +70,7 @@ const only = process.argv[2];
           (await p.$(p.R + '.report.good')) && !r.includes(0) && !(await p.$(p.R + '.tip')),
           r + (await p.txt('.report')),
         );
-        ok(p.L + ' now after win ' + m, /^You did/.test(await p.txt('.now p span')), await p.txt('.now p span'));
+        ok(p.L + ' now after win ' + m, t.won.test(await p.txt('.now p span')), await p.txt('.now p span'));
       };
       p.lose = async m => {
         ok(p.L + ' lose ' + m, !(await p.$(p.R + '.report.good')) && !!(await p.$(p.R + '.tip')), await p.txt('.report'));
@@ -104,9 +104,11 @@ const only = process.argv[2];
         ok(p.L + ' overflow ' + m, r[0] <= 0, r[0]);
         ok(p.L + ' text fits ' + m, r.length == 1, r.slice(1));
         ok(p.L + ' goal ' + m, (await p.txt('.goal')).length > 20);
+        const l = await leftovers(p, p.R.trim());
+        ok(p.L + ' in English ' + m, !l.length, l);
       };
       p.over = async (m, sig) => {
-        ok(p.L + ' start over there ' + m, (await p.isVisible(p.R + '.again')) && (await p.txt('.again')).includes('Start over'));
+        ok(p.L + ' start over there ' + m, (await p.isVisible(p.R + '.again')) && (await p.txt('.again')).includes(t.over));
         await p.tap('.again');
         const s = await sig();
         for (let i = 0; i < 25; i++) await p.run(400);
@@ -114,7 +116,7 @@ const only = process.argv[2];
         ok(p.L + ' start over hides ' + m, !(await p.isVisible(p.R + '.again')));
       };
       p.retry = async m => {
-        ok(p.L + ' try again ' + m, (await p.txt('.again')).includes('Try again'));
+        ok(p.L + ' try again ' + m, (await p.txt('.again')).includes(t.again));
         await p.tap('.again');
         await p.run(100);
         ok(p.L + ' reset ' + m, !(await p.isVisible(p.R + '.report')) && !(await p.isVisible(p.R + '.again')));
@@ -124,6 +126,7 @@ const only = process.argv[2];
     };
     const run = async (L, f) => {
       if (only && !L.includes(only)) return;
+      if (!LESSONS.includes(L)) return mi || console.log('not in', LANG, 'yet:', L);
       const p = await open(L);
       try {
         await f(p);
@@ -134,7 +137,9 @@ const only = process.argv[2];
     };
 
     await run('how-does-a-machine-learn', async p => {
-      const W = ['blue', 'red', 'round', 'an antenna', 'spots', 'legs'];
+      const w1 = t.learn,
+        W = w1.clues,
+        part = c => c.split(' ').pop();
       const shelf = () => p.$$eval('#shelf .thing', a => a.map(b => b.getAttribute('aria-label').split(', ')));
       const put = async (i, w, honest = true) => {
         const has = (await shelf())[i].includes(w);
@@ -142,11 +147,12 @@ const only = process.argv[2];
         await p.tap(has == honest ? '#yes' : '#no');
         await p.run(30);
       };
-      const ready = async () => /no other idea/.test(await p.txt('.now p span'));
+      const ready = async () => w1.ready.test(await p.txt('.now p span'));
       const count = () => p.$$eval('.inside .thing', a => a.length);
       let most = 0;
       for (let r = 0; r < (mi ? 6 : 18); r++) {
-        const w = W[r % 6];
+        const w = W[r % 6],
+          they = w1.they[r % 6];
         ok(
           p.L + ' asks for a rule',
           (await p.$$eval('#rules button', a => a.length)) == 6 &&
@@ -155,24 +161,24 @@ const only = process.argv[2];
         );
         await p.tap(`[data-rule="${r % 6}"]`);
         await p.run(30);
-        ok(p.L + ' rule stays visible', (await p.txt('#rule')).includes(w));
+        ok(p.L + ' rule stays visible', (await p.txt('#rule')).includes(they));
         await p.look('rule ' + w);
         await put(0, w, false);
         ok(
           p.L + ' wrong basket comes back',
-          (await count()) == 0 && (await shelf()).length == 6 && /^Look at your rule/.test(await p.txt('.bubble')),
+          (await count()) == 0 && (await shelf()).length == 6 && w1.otherBasket.test(await p.txt('.bubble')),
           await p.txt('.bubble'),
         );
         await put(0, w);
-        ok(p.L + ' says what it believes', /zorps (are|have) .*[?]/.test(await p.txt('.bubble')), await p.txt('.bubble'));
+        ok(p.L + ' says what it believes', w1.doubts.test(await p.txt('.bubble')), await p.txt('.bubble'));
         ok(p.L + ' six to choose', (await shelf()).length == 6);
         if (r == 1) (await p.over('teaching', count), await put(0, w));
         if (!(await ready())) {
           await put(0, w);
         }
         if (!(await ready())) {
-          const bel = (await p.txt('.now p span')).match(/“(.*?)”/)[1];
-          ok(p.L + ' never believes only the rule and doubts', !bel.endsWith(w));
+          const bel = w1.idea(await p.txt('.now p span'));
+          ok(p.L + ' never believes only the rule and doubts', part(bel) != part(w));
           await p.go();
           if (r == 0) {
             await p.run(2500);
@@ -181,7 +187,7 @@ const only = process.argv[2];
             await put(0, w);
             await p.go();
           }
-          const t = await p.end();
+          const said = await p.end();
           ok(p.L + ' five rows', (await p.rows()).length == 5);
           if (await p.$('#game .report.good')) {
             await p.win('early');
@@ -190,7 +196,7 @@ const only = process.argv[2];
             continue;
           }
           await p.lose(w);
-          ok(p.L + ' says both ideas', /You wanted: zorps .*The robot (?:also )?believes: zorps/.test(t) && t.includes(w), t);
+          ok(p.L + ' says both ideas', w1.both.test(said) && said.includes(they), said);
           await p.go();
           await p.run(30);
           ok(p.L + ' remembers', !(await p.isDisabled('#game .go')));
@@ -198,7 +204,7 @@ const only = process.argv[2];
         // follow the advice
         let k = (await count()) + 2;
         for (let g = 0; g < 12 && !(await ready()); g++) {
-          const m = (await p.txt('.now p span')).match(/“zorps (?:are|have) (.*?)”/)[1],
+          const m = w1.idea(await p.txt('.now p span')),
             l = await shelf(),
             i = l.findIndex(c => c.includes(m) != c.includes(w));
           ok(p.L + ' the shelf has the example it asks for', i >= 0, m + l);
@@ -214,7 +220,7 @@ const only = process.argv[2];
         await p.win(w);
         if (r % 6 == 2) {
           await p.retry(w);
-          ok(p.L + ' same rule', (await p.txt('#rule')).includes(w));
+          ok(p.L + ' same rule', (await p.txt('#rule')).includes(they));
           for (let g = 0; g < 25 && !(await ready()); g++) await put(Math.floor(Math.random() * 6), w);
           ok(p.L + ' random picks get there too', await ready());
           await p.go();
@@ -331,7 +337,7 @@ const only = process.argv[2];
       else console.log('note: Elephant with a space is one brick');
     });
 
-    if (!only || 'how-does-ai-write'.includes(only)) {
+    if (LESSONS.includes('how-does-ai-write') && (!only || 'how-does-ai-write'.includes(only))) {
       const p = await open('how-does-ai-write');
       try {
         p.R = '#guess ';

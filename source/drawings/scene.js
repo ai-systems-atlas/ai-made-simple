@@ -3,15 +3,17 @@ const path = require('path'),
   d = require('./crayon'),
   ot = require('opentype.js'),
   { ASSETS, write } = require('../files'),
-  tall = require('./tall');
+  tall = require('./tall'),
+  { tr, steps, folder } = require('../text/languages');
 const { s, L, rr, el, at, g, star } = d;
 const F = n => ot.parse(new Uint8Array(d.fontFile(n)).buffer);
 const H = F('patrick-hand'),
   C = F('chewy');
-const W = (t, z = 46, f = H) => f.getAdvanceWidth(String(t), z);
+// W and T translate: always give them the English words.
+const W = (t, z = 46, f = H) => f.getAdvanceWidth(tr(t), z);
 // text as outlines, a: 0 left, .5 middle, 1 right
 const T = (x, y, t, z = 46, { f = H, c = 'ink', a = 0 } = {}) =>
-  `<path d="${f.getPath(String(t), x - W(String(t), z, f) * a, y, z).toPathData(1)}" fill="var(--${c})"/>`;
+  `<path d="${f.getPath(tr(t), x - W(t, z, f) * a, y, z).toPathData(1)}" fill="var(--${c})"/>`;
 const pal = {
   light: {
     paper: '#ffffff',
@@ -64,7 +66,7 @@ const css = `.b2{opacity:0}.b1{animation:b1 .7s steps(1) infinite}.b2{animation:
 g[class]{transform-box:fill-box}.armR{transform-origin:0 80%;animation:wave 1.1s ease-in-out infinite alternate}.ant{transform-origin:50% 100%;animation:sway .9s ease-in-out infinite alternate}.eyes{transform-origin:50% 50%;animation:blink 4.4s infinite}.look{animation:look 6s infinite}`;
 const esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 function save(file, w, h, label, bg, body, extra = '', after = '') {
-  label = esc(label);
+  label = esc(tr(label));
   for (const m in pal) {
     const gr =
       bg == 'paper'
@@ -75,8 +77,8 @@ function save(file, w, h, label, bg, body, extra = '', after = '') {
       if (!pal[m][k]) throw Error('colour ' + k);
       return pal[m][k];
     });
-    write(path.join(ASSETS, `${file}-${m}.svg`), svg);
-    if (file.endsWith('-steps')) write(path.join(ASSETS, `${file}-tall-${m}.svg`), tall(file, svg));
+    write(path.join(ASSETS, folder(), `${file}-${m}.svg`), svg);
+    if (file.endsWith('-steps')) write(path.join(ASSETS, folder(), `${file}-tall-${m}.svg`), tall(file, svg));
   }
 }
 const cap = (t, x = 430, max = 745) => {
@@ -121,10 +123,9 @@ const arrow = (x1, y1, x2, y2, c = 'ink', w = 4.5) => {
   return L(`M${x1} ${y1}L${x2} ${y2}M${p(20, 0.5)}L${x2} ${y2}L${p(20, -0.5)}`, { w, ink: c });
 };
 // what each step shows, in words, for the web page's screen reader text
-const SAYS = require('../text/screen-reader');
 const say_ = (file, i, c) => {
-  const a = SAYS[file];
-  return a && a[i] ? c + ' ' + a[i] : c;
+  const a = steps(file);
+  return a && a[i] ? tr(c) + ' ' + a[i] : tr(c);
 };
 // comic: four numbered panels, each one [caption, background, drawing]
 function strip(file, label, hold, P, { kit = {}, rx = 22 } = {}) {

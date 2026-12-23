@@ -3,6 +3,7 @@
 //   npm install && npm run build   ->   ../_site/index.html
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
 import { checkSite, checkSource, slug as headingId, stopIf } from './check.js';
@@ -13,7 +14,15 @@ const site = path.dirname(fileURLToPath(import.meta.url));
 const root = path.dirname(site);
 const out = path.join(root, '_site');
 const read = (...p) => fs.readFileSync(path.join(...p), 'utf8');
-const LESSONS = fs.readdirSync(path.join(root, 'lessons')).filter(f => f.endsWith('.md')).map(f => f.slice(0, -3));
+const slugs = dir => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.md')).map(f => f.slice(0, -3)) : [];
+// Where the lessons of each language are, from the main folder. The slugs are the same in all of them.
+const PLACES = { en: '', es: 'es/' };
+const LESSONS = Object.fromEntries(Object.entries(PLACES).map(([lang, place]) => [lang, slugs(path.join(root, place, 'lessons'))]));
+// The words of the page that are not in the Markdown. The scripts have their own.
+const WORDS = {
+  en: { back: 'Back', pause: 'Pause', next: 'Next', speed: 'Speed', slow: 'Slow', normal: 'Normal', keys: 'You can also use the ← and → keys.', now: 'Now', soundOff: 'Sound: off' },
+  es: { back: 'Atrás', pause: 'Pausa', next: 'Siguiente', speed: 'Velocidad', slow: 'Lento', normal: 'Normal', keys: 'También puedes usar las teclas ← y →.', now: 'Ahora', soundOff: 'Sonido: no' },
+};
 const copy = (from, to) => fs.cpSync(from, path.join(out, to), { recursive: true });
 
 // The light and dark drawings are the same except for their colors.
@@ -35,15 +44,15 @@ function mergeDrawing(name) {
 }
 
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const player = name => `<div class="player" id="player">
+const player = (name, w) => `<div class="player" id="player">
 ${mergeDrawing(name)}
 <div class="controls" hidden>
-<div class="row"><button id="back">${icon('M17 4L6 12L17 20Z')}Back</button>
-<button id="play">${icon('M6 4H10V20H6ZM14 4H18V20H14Z')}<span>Pause</span></button>
-<button id="next">Next${icon('M7 4L18 12L7 20Z')}</button></div>
+<div class="row"><button id="back">${icon('M17 4L6 12L17 20Z')}${w.back}</button>
+<button id="play">${icon('M6 4H10V20H6ZM14 4H18V20H14Z')}<span>${w.pause}</span></button>
+<button id="next">${w.next}${icon('M7 4L18 12L7 20Z')}</button></div>
 <span id="count"></span>
-<div class="row" role="group" aria-label="Speed"><button id="slow" aria-pressed="false">Slow</button><button id="normal" aria-pressed="true">Normal</button></div>
-<p class="keys">You can also use the ← and → keys.</p>
+<div class="row" role="group" aria-label="${w.speed}"><button id="slow" aria-pressed="false">${w.slow}</button><button id="normal" aria-pressed="true">${w.normal}</button></div>
+<p class="keys">${w.keys}</p>
 <p class="sr" id="say" aria-live="polite"></p>
 </div></div>`;
 
@@ -51,18 +60,18 @@ ${mergeDrawing(name)}
 const sections = html => `<section id="top">${html.replace(/<h2>(.*?)<\/h2>/g, (_, t) =>
   `</section><section id="${headingId(t)}"><h2>${t}</h2>`)}</section>`;
 
-function write(file, { title, about, html, scripts = [], kind }) {
-  const up = file.includes('/') ? '../' : '';
+function write(file, { title, about, html, scripts = [], kind, lang = 'en' }) {
+  const up = '../'.repeat(file.split('/').length - 1);
   html = html.replace(/href="([^"]+)"/g, (_, href) => {
     if (href === '../../issues') href = `${REPO}/issues`;
     // The data folder is not part of the site: link to it on GitHub.
-    if (href.startsWith('../data/')) href = `${REPO}/tree/main/data`;
+    if (/^(\.\.\/)+data\//.test(href)) href = `${REPO}/tree/main/data`;
     if (!/^https?:/.test(href)) href = href.replace('README.md', 'index.html').replace(/\.md\b/, '.html');
     return `href="${href}"`;
   });
-  for (const [, img] of html.matchAll(/(?:\.\.\/)?assets\/([\w-]+\.svg)/g)) copy(path.join(root, 'assets', img), `assets/${img}`);
+  for (const [, img] of html.matchAll(/(?:\.\.\/)*assets\/((?:\w+\/)?[\w-]+\.svg)/g)) copy(path.join(root, 'assets', img), `assets/${img}`);
   fs.writeFileSync(path.join(out, file), `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>${title}</title>
+<html lang="${lang}"><head><meta charset="utf-8"><title>${title}</title>
 <meta name="description" content="${about.replace(/"/g, '&quot;')}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="${up}style.css"></head><body class="${kind}">
@@ -71,28 +80,49 @@ function write(file, { title, about, html, scripts = [], kind }) {
 `);
 }
 
-function lesson(slug) {
-  const md = read(root, 'lessons', `${slug}.md`);
+function lesson(slug, lang) {
+  let md = read(root, PLACES[lang], 'lessons', `${slug}.md`);
+  // The first line, "English | Español", is there only if the lesson exists in both.
+  let languages = '';
+  md = md.replace(/^(?!#)(.+ \| .+)\n\n/, (_, line) => {
+    languages = `<p class="langs">${marked.parseInline(line).split(' | ').map(l => l.startsWith('<a') ? l.replace('<a ', `<a lang="${l.includes('/es/') ? 'es' : 'en'}" `) : `<b>${l}</b>`).join('')}</p>`;
+    return '';
+  });
   const scripts = ['player.js'];
   let nav = '';
   let html = marked.parse(md)
     // The first picture is the animated drawing: put the player in its place.
-    .replace(/<picture>[\s\S]*?<\/picture>/, p => player(p.match(/assets\/([\w-]+)-light\.svg/)[1]))
+    .replace(/<picture>[\s\S]*?<\/picture>/, p => player(p.match(/assets\/([\w/-]+)-light\.svg/)[1], WORDS[lang]))
     .replace(/<hr>\s*<p>([\s\S]*)<\/p>\s*$/, (_, links) => { nav = `<nav>${links.replaceAll(' · ', ' ')}</nav>`; return ''; });
-  html = sections(html);
+  html = sections(languages + html);
 
   // A game, if this lesson has one, goes right after the section it names.
   const dir = path.join(site, 'games', slug);
   if (fs.existsSync(dir)) {
     // {{name}} is a drawing or a piece of page: name.svg or name.html, from the folder of the game or from the shared ones.
-    const game = read(dir, 'game.html').replace(/\{\{([\w-]+)\}\}/g, (_, name) => read([dir, path.dirname(dir)].flatMap(d => [path.join(d, `${name}.svg`), path.join(d, `${name}.html`)]).find(f => fs.existsSync(f)) ?? path.join(dir, `${name}.svg`)).trim());
-    const end = html.indexOf('</section>', html.indexOf(`<section id="${game.match(/data-after="([\w-]+)"/)[1]}"`)) + '</section>'.length;
+    const file = path.join(dir, 'words.js'), texts = fs.existsSync(file) ? vm.runInNewContext(`${fs.readFileSync(file, 'utf8')};WORDS`) : {};
+    if (lang !== 'en') stopIf(missingWords(slug, texts, lang));
+    let game = read(dir, 'game.html').replace(/\{\{([\w-]+)\}\}/g, (_, name) => read([dir, path.dirname(dir)].flatMap(d => [path.join(d, `${name}.svg`), path.join(d, `${name}.html`)]).find(f => fs.existsSync(f)) ?? path.join(dir, `${name}.svg`)).trim());
+    // [[name]] is a word or a sentence: from words.js of the game, or one of the shared ones.
+    game = game.replace(/\[\[(\w+)\]\]/g, (_, name) => texts[lang]?.page[name] ?? WORDS[lang][name] ?? stopIf([`site/games/${slug}: "${name}" has no words in "${lang}"`]));
+    // game.html names a section in English. In another language, it is the one in the same position.
+    if (lang !== 'en') game = game.replace(/(data-after=")([\w-]+)/, (_, start, after) => start + places(md)[places(read(root, 'lessons', `${slug}.md`)).indexOf(after)]);
+    const end = html.indexOf('</section>', html.indexOf(`<section id="${game.match(/data-after="([^"]+)"/)[1]}"`)) + '</section>'.length;
     html = html.slice(0, end) + game + html.slice(end);
     if (game.includes(' data-play')) { copy(path.join(site, 'games', 'play.js'), 'games/play.js'); scripts.push('games/play.js'); }
     for (const f of fs.readdirSync(dir).filter(f => !/\.(html|svg)$/.test(f))) copy(path.join(dir, f), `games/${slug}/${f}`);
     scripts.push(...fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort((a, b) => (a === 'game.js') - (b === 'game.js')).map(f => `games/${slug}/${f}`));
   }
-  write(`lessons/${slug}.html`, { title: md.match(/^# (.+)/)[1], about: md.split('\n\n')[1], html: html + nav, scripts, kind: 'lesson' });
+  write(`${PLACES[lang]}lessons/${slug}.html`, { title: md.match(/^# (.+)/)[1], about: md.split('\n\n')[1], html: html + nav, scripts, kind: 'lesson', lang });
+}
+
+const places = md => [...md.matchAll(/^## (.+)$/gm)].map(m => headingId(m[1]));
+// A translated game needs every word that the English one has.
+function missingWords(slug, texts, lang) {
+  if (!texts[lang]) return [`site/games/${slug}/words.js: there are no words in "${lang}" for this game`];
+  const names = (o, at = '') => Object.entries(o).flatMap(([k, v]) => v && typeof v === 'object' ? names(v, `${at}${k}.`) : [at + k]);
+  const has = names(texts[lang]);
+  return names(texts.en).filter(n => !has.includes(n)).map(n => `site/games/${slug}/words.js: "${n}" is missing in "${lang}"`);
 }
 
 function home() {
@@ -110,12 +140,12 @@ function home() {
 
 stopIf(checkSource(root));
 fs.rmSync(out, { recursive: true, force: true });
-fs.mkdirSync(path.join(out, 'lessons'), { recursive: true });
+for (const [lang, place] of Object.entries(PLACES)) if (LESSONS[lang].length) fs.mkdirSync(path.join(out, place, 'lessons'), { recursive: true });
 copy(path.join(site, 'style.css'), 'style.css');
 copy(path.join(site, 'player.js'), 'player.js');
 copy(path.join(site, 'zoom.js'), 'zoom.js');
 copy(path.join(site, 'fonts'), 'fonts');
 home();
-LESSONS.forEach(lesson);
+for (const lang in PLACES) LESSONS[lang].forEach(slug => lesson(slug, lang));
 stopIf(checkSite(out));
-console.log(`Built the home page and ${LESSONS.length} lessons in _site. No problems found`);
+console.log(`Built the home page and ${LESSONS.en.length} lessons in _site${LESSONS.es.length ? `, and ${LESSONS.es.length} in Spanish` : ''}. No problems found`);

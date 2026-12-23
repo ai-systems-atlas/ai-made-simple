@@ -4,20 +4,17 @@
 {
 const $ = id => document.getElementById(id);
 const root = $('game'), ui = Play.ui(root), story = Play.story(), robot = Play.actor(root.querySelector('.actor'));
-// For each clue: the two words. In a creature, a clue is 1 (the first word) or -1 (the second one).
-const CLUES = { red: ['red', 'blue'], round: ['round', 'square'], antenna: ['an antenna', 'no antenna'], spots: ['spots', 'no spots'], legs: ['legs', 'no legs'] };
-const NAMES = { red: 'color', round: 'shape', antenna: 'antenna', spots: 'spots', legs: 'legs' };
+// All the words are in words.js.
+const t = WORDS[document.documentElement.lang];
+// The clues. In a creature, a clue is 1 (red, round, with an antenna...) or -1 (blue, square, without it...).
 // Color is the easiest thing to see, so the robot trusts it a little more at the beginning.
 const START = { red: 1.15, round: 1.1, antenna: 1.05, spots: 1.03, legs: 1 };
-const KEYS = Object.keys(CLUES), WEAKER = .2;
+const KEYS = Object.keys(START), WEAKER = .2;
 const RULES = [['red', -1], ['red', 1], ['round', 1], ['antenna', 1], ['spots', 1], ['legs', 1]];
 const ALL = Array.from({ length: 32 }, (_, n) => Object.fromEntries(KEYS.map((k, i) => [k, n >> i & 1 ? 1 : -1])));
 let rule, side, examples, ideas, phase;
 
-const word = (k, v) => CLUES[k][v > 0 ? 0 : 1];
-const zorps = (k, v) => `zorps ${k === 'red' || k === 'round' ? 'are' : 'have'} ${word(k, v)}`;
-const one = (k, v) => k === 'red' || k === 'round' ? `a ${word(k, v)} one` : `one with ${word(k, v)}`;
-const words = c => KEYS.map(k => word(k, c[k])).join(', ');
+const words = c => KEYS.map(k => t.clue(k, c[k])).join(', ');
 const draw = c => `<svg viewBox="0 0 100 110" aria-hidden="true" style="--c:var(--${c.red > 0 ? 'red' : 'blue'})">${['legs', 'antenna'].filter(k => c[k] > 0).concat(c.round > 0 ? 'round' : 'square', c.spots > 0 ? 'spots' : [], 'eyes').map(k => `<use href="#art-${k}"/>`).join('')}</svg>`;
 const isZorp = c => c[rule] === side;
 
@@ -38,23 +35,21 @@ const reason = c => { const s = guess(c) ? 1 : -1; return KEYS.reduce((a, b) => 
 
 const showDials = () => {
   const live = alive();
-  $('knobs').innerHTML ||= KEYS.map(k => `<div><i></i><span>${NAMES[k]}</span><small></small></div>`).join('');
+  $('knobs').innerHTML ||= KEYS.map(k => `<div><i></i><span>${t.dials[k]}</span><small></small></div>`).join('');
   KEYS.forEach((k, n) => {
     const box = $('knobs').children[n], idea = live.find(i => i.k === k);
     box.firstChild.style.rotate = `${dial(k) / START[k] * 88}deg`;
     box.classList.toggle('on', !!idea);
-    box.lastChild.textContent = !examples.length ? '?' : idea ? `${word(k, idea.v)}!` : 'off';
+    box.lastChild.textContent = !examples.length ? '?' : idea ? t.strong(k, idea.v) : t.off;
   });
 };
 const belief = () => {
   const live = alive();
-  if (live.length === 1) return `Now I’m sure: ${zorps(live[0].k, live[0].v)}!`;
-  return `I think ${zorps(live[0].k, live[0].v)}. Or maybe they ${zorps(live[1].k, live[1].v).slice(6)}?`;
+  if (live.length === 1) return t.sure(live[0].k, live[0].v);
+  return t.maybe(live[0], live[1]);
 };
 // Your rule can be its strongest idea, and still not the only one.
-const also = () => alive()[0]?.k === rule ? 'also ' : '';
-// Which example breaks the wrong idea.
-const advice = () => { const w = wrongIdea(); return `${one(w.k, w.v)} that is not a zorp, or a zorp ${w.k === 'red' || w.k === 'round' ? `that is ${word(w.k, -w.v)}` : `with ${word(w.k, -w.v)}`}`; };
+const also = () => alive()[0]?.k === rule;
 
 const card = c => {
   const b = document.createElement('button');
@@ -82,10 +77,8 @@ const fill = () => {
 const next = () => {
   if (phase !== 'teach') return;
   const n = examples.length;
-  ui.now(!n ? 'Pick any creature, and put it in the right basket for your rule. Drag it, or tap it and then the basket.'
-    : ready() ? 'The robot has your rule, and no other idea! Test it.'
-    : `It ${also()}believes “${zorps(wrongIdea().k, wrongIdea().v)}”. Show it ${advice()}.`,
-  { go: 'Test the robot', ready: n > 1, call: ready(), again: n ? 'start' : '' });
+  ui.now(!n ? t.first : ready() ? t.ready : t.missing(also(), wrongIdea()),
+    { go: t.test, ready: n > 1, call: ready(), again: n ? 'start' : '' });
 };
 const put = (el, basket, rest) => {
   if (phase !== 'teach') return rest();
@@ -95,7 +88,7 @@ const put = (el, basket, rest) => {
     Play.shake(basket);
     Play.sound('fall');
     robot.look(el);
-    return ui.says('mid', `Look at your rule: ${zorps(rule, side)}. This one ${rule === 'red' || rule === 'round' ? 'is' : 'has'} ${word(rule, c[rule])}, so it goes in the other basket.`);
+    return ui.says('mid', t.otherBasket(rule, side, c[rule]));
   }
   const before = examples.length ? guess(c) : null;
   examples.push({ c, zorp });
@@ -105,7 +98,7 @@ const put = (el, basket, rest) => {
   showDials();
   robot.look(basket);
   robot.mood(ready() ? 'proud' : before === zorp ? 'happy' : 'calm');
-  ui.says('mid', `${before === null ? 'Aha!' : before === zorp ? 'I knew it!' : 'Oh! I was wrong.'} ${belief()}`);
+  ui.says('mid', `${t.surprise[before === null ? 'first' : before === zorp ? 'right' : 'wrong']} ${belief()}`);
   next();
   (ready() ? ui.go : $('shelf').querySelector('.thing')).focus({ preventScroll: true });
 };
@@ -119,17 +112,17 @@ const test = async () => {
   root.querySelectorAll('.inside').forEach(b => b.replaceChildren());
   $('shelf').replaceChildren(...exam.map(card));
   [...$('shelf').children].forEach(b => { b.disabled = true; });
-  ui.now('Watch the robot. These creatures are new for it.', { go: 'Sorting…', ready: false, again: 'start' });
-  ui.says('mid', 'New ones! Let me look…');
+  ui.now(t.watch, { go: t.sorting, ready: false, again: 'start' });
+  ui.says('mid', t.looking);
   Play.show(root.querySelector('.scene'), 'start');
   robot.mood('calm');
   await wait(1100);
   for (const el of [...$('shelf').children]) {
-    const c = el.creature, said = guess(c), right = said === isZorp(c), k = reason(c), saw = word(k, c[k]);
+    const c = el.creature, said = guess(c), right = said === isZorp(c), k = reason(c);
     robot.look(el);
     Play.hop(el);
     await wait(650);
-    ui.says('mid', `It ${k === 'red' || k === 'round' ? 'is' : 'has'} ${saw}. ${said ? 'A zorp' : 'Not a zorp'}, I’m sure!`);
+    ui.says('mid', t.decides(k, c[k], said));
     robot.mood('proud');
     const basket = $(said ? 'yes' : 'no');
     robot.look(basket);
@@ -137,23 +130,22 @@ const test = async () => {
     Play.sound('add');
     await wait(1000);
     el.classList.add(right ? 'right' : 'wrong');
-    const mine = word(rule, c[rule]);
-    rows.push({ good: right, art: draw(c), text: `The robot said: ${said ? 'a zorp' : 'not a zorp'}`, why: right ? (k === rule ? `It looked at your clue: ${mine}.` : `Right, but by luck. It looked at “${saw}”.`) : `It looked at “${saw}”. Your clue is another one: this one ${rule === 'red' || rule === 'round' ? 'is' : 'has'} ${mine}, so it is ${isZorp(c) ? 'a zorp' : 'not a zorp'}.` });
+    rows.push({ good: right, art: draw(c), text: t.said(said), why: !right ? t.why.wrong(k, c[k], rule, c[rule], isZorp(c)) : k === rule ? t.why.right(k, c[k]) : t.why.luck(k, c[k]) });
     await wait(350);
   }
   const right = rows.filter(r => r.good).length, good = right === rows.length, w = wrongIdea(), n = examples.length;
   phase = 'done';
   robot.mood(good ? 'happy' : 'worried');
   robot.look(null);
-  ui.says('mid', good ? 'I did it! And nobody told me the rule.' : 'Wrong? But it fits all your examples!');
+  ui.says('mid', good ? t.won : t.lost);
   ui.report({
     good, rows,
-    title: good ? `The robot learned it: ${zorps(rule, side)}!` : 'Not yet! The robot learned something else',
-    score: good ? `It sorted ${right} of ${rows.length} new creatures well, after ${n} examples.` : `You wanted: ${zorps(rule, side)}. The robot ${also()}believes: ${zorps(w.k, w.v)}. That fits all your examples too, so it couldn’t know.`,
-    tip: good ? '' : `Show it ${advice()}. Then that idea doesn’t fit any more.`,
-    learned: 'The robot learns from your examples, not from what you wanted to say. If two ideas fit all the examples, it can choose the wrong one. Different examples make the difference.',
+    title: good ? t.wonTitle(rule, side) : t.lostTitle,
+    score: good ? t.wonScore(right, rows.length, n) : t.lostScore(rule, side, also(), w),
+    tip: good ? '' : t.tip(w),
+    learned: t.learned,
   });
-  ui.now(good ? 'You did it! Choose another rule, or try again with this one.' : 'It remembers your examples. Show it the ones that are missing, and test it again.', { go: good ? 'Another rule' : 'Show more examples', more: good ? '' : 'Another rule', again: 'done' });
+  ui.now(good ? t.afterWin : t.afterLoss, { go: good ? t.another : t.more, more: good ? '' : t.another, again: 'done' });
 };
 const more = () => {
   phase = 'teach';
@@ -184,19 +176,19 @@ const scene = choosing => {
 const choose = () => {
   scene(true);
   phase = 'choose';
-  ui.goal('Decide what a zorp is, and teach it to the robot with examples, until it sorts five new creatures without a mistake.');
-  $('rules').innerHTML = RULES.map(([k, v], i) => `<button class="note rule" data-rule="${i}">${draw({ red: -1, round: -1, antenna: -1, spots: -1, legs: -1, ...(k === 'round' ? { red: 1 } : {}), [k]: v })}<span>${zorps(k, v).replace('zorps', 'Zorps')}</span></button>`).join('');
-  ui.says('mid', 'What is a zorp? You decide!');
-  ui.now('Choose your rule. Only you will know it.');
+  ui.goal(t.goalChoose);
+  $('rules').innerHTML = RULES.map(([k, v], i) => `<button class="note rule" data-rule="${i}">${draw({ red: -1, round: -1, antenna: -1, spots: -1, legs: -1, ...(k === 'round' ? { red: 1 } : {}), [k]: v })}<span>${t.ruleButton(k, v)}</span></button>`).join('');
+  ui.says('mid', t.askRule);
+  ui.now(t.choose);
 };
 const start = () => {
   scene(false);
   phase = 'teach';
   const plain = { red: 1, round: 1, antenna: -1, spots: -1, legs: -1 };
-  $('rule').innerHTML = `<b>Your rule: ${zorps(rule, side)}</b><span class="pair">${draw({ ...plain, [rule]: side })}<span>a zorp</span></span><span class="pair">${draw({ ...plain, [rule]: -side })}<span>not a zorp</span></span><small>Other clues don’t matter. The robot can’t see this.</small>`;
-  ui.goal('Teach the robot your rule with examples, until it sorts five new creatures without a mistake.');
+  $('rule').innerHTML = `<b>${t.yourRule(rule, side)}</b><span class="pair">${draw({ ...plain, [rule]: side })}<span>${t.what(true)}</span></span><span class="pair">${draw({ ...plain, [rule]: -side })}<span>${t.what(false)}</span></span><small>${t.ruleNote}</small>`;
+  ui.goal(t.goalTeach);
   fill();
-  ui.says('mid', 'Hello! What is a zorp? Show me!');
+  ui.says('mid', t.hello);
   next();
 };
 const focus = () => (phase === 'choose' ? $('rules') : $('shelf')).querySelector('button').focus({ preventScroll: true });

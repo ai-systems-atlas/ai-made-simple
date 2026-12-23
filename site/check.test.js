@@ -13,7 +13,7 @@ const site = path.dirname(fileURLToPath(import.meta.url));
 const root = path.dirname(site);
 
 function fillCopy(copy) {
-  for (const part of ['README.md', 'lessons', 'assets', 'data', 'site']) fs.cpSync(path.join(root, part), path.join(copy, part), { recursive: true, filter: f => !['node_modules', 'model'].includes(path.basename(f)) });
+  for (const part of ['README.md', 'lessons', 'es', 'assets', 'data', 'site']) fs.cpSync(path.join(root, part), path.join(copy, part), { recursive: true, filter: f => !['node_modules', 'model'].includes(path.basename(f)) });
   fs.symlinkSync(fs.realpathSync(path.join(site, 'node_modules')), path.join(copy, 'site', 'node_modules'), 'junction');
 }
 
@@ -108,3 +108,36 @@ test('npm start serves the pages, and nothing outside _site', () => withSite(asy
     assert.equal((await get('/', 'POST')).status, 405);
   } finally { child.kill(); }
 }));
+
+// Generates in a copy, after changing one of its texts.
+function generate(file, from, to) {
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-made-simple-'));
+  try {
+    fillCopy(copy);
+    fs.cpSync(path.join(root, 'source'), path.join(copy, 'source'), { recursive: true, filter: f => !['node_modules', 'pictures'].includes(path.basename(f)) });
+    fs.symlinkSync(fs.realpathSync(path.join(root, 'source', 'node_modules')), path.join(copy, 'source', 'node_modules'), 'junction');
+    if (file) {
+      const old = fs.readFileSync(path.join(copy, file), 'utf8');
+      assert.ok(old.includes(from), `${file} no longer has "${from}": update this test`);
+      fs.writeFileSync(path.join(copy, file), old.replace(from, to));
+    }
+    return spawnSync(process.execPath, [path.join(copy, 'source', 'generate.js')], { encoding: 'utf8' });
+  } finally { fs.rmSync(copy, { recursive: true, force: true }); }
+}
+
+test('a translation is up to date: no warnings', () => {
+  const r = generate();
+  assert.equal(r.status, 0, r.stderr);
+  assert.doesNotMatch(r.stderr, /changed after/);
+});
+test('the English text changed after its translation: a warning, and it still generates', () => {
+  const r = generate('source/text/lessons.js', 'One photo changes very little.', 'One photo changes almost nothing.');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /the English text of how-does-a-machine-learn changed after its "es" version/);
+});
+test('a drawing has words without a translation: it stops', () => {
+  const r = generate('source/text/es/drawings.js', "'It guesses.'", "'It guesses!'");
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /"It guesses\." has no translation/);
+});
+stops('a game has words without a translation', /"why\.luck" is missing in "es"/, c => c.change('site/games/how-does-a-machine-learn/words.js', 'luck: (k, v) => `Acertó', 'lucky: (k, v) => `Acertó'));

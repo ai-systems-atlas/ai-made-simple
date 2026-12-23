@@ -59,7 +59,7 @@ module.exports = {
       [
         ['You show it a photo.', c1 + dials([-60, 20, -20])],
         ['It guesses.', c1 + say(700, 110, 'Dog?') + dials([-60, 20, -20])],
-        ['Wrong. Its dials turn a little.', c1 + say(700, 110, 'Dog?') + no(925, 150, 1.5) + dials([-35, 5, 10], 1)],
+        ['Wrong. Its dials turn a little.', c1 + say(700, 110, 'Dog?') + no(Math.max(925, 818 + W('Dog?')), 150, 1.5) + dials([-35, 5, 10], 1)],
         [
           'It tries again with many photos.',
           photo(500, 170, 1.7, dog(0, 0, 1), 'green', -8) +

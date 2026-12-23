@@ -1,3 +1,5 @@
+English | [Español](../es/lessons/how-does-a-machine-learn.md)
+
 # How does a machine learn?
 
 Like you learned to spot a cat: it sees many examples, guesses, and gets corrected.

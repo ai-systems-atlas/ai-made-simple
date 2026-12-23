@@ -1,6 +1,10 @@
 // Shared pieces for the games: drag things, move them, make the characters react, and play small sounds.
 // The build adds this file to every lesson whose game.html has data-play. No libraries.
 const Play = (() => {
+  const t = {
+    en: { right: 'Right:', wrong: 'Wrong:', next: 'Next time:', learned: 'You found out:', again: 'Try again', over: 'Start over', done: '(done)', sound: on => `Sound: ${on ? 'on' : 'off'}` },
+    es: { right: 'Bien:', wrong: 'Mal:', next: 'La próxima vez:', learned: 'Descubriste:', again: 'Intentar otra vez', over: 'Empezar de nuevo', done: '(listo)', sound: on => `Sonido: ${on ? 'sí' : 'no'}` },
+  }[document.documentElement.lang];
   // People who ask their device for less movement get the same game, without the movement.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = ms => new Promise(done => setTimeout(done, ms));
@@ -150,15 +154,15 @@ const Play = (() => {
   // Words and signs say it too, not only the colors.
   // A row with good: null is neither right nor wrong. `tip` says what to do differently next time.
   function report(box, { good, title, score, rows, tip, learned }) {
-    const mark = ok => ok === null ? '<span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12H18"/></svg></span>' : `<span class="mark ${ok ? 'yes' : 'no'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ok ? 'M4 13L10 19L20 5' : 'M5 5L19 19M19 5L5 19'}"/></svg><span class="sr">${ok ? 'Right:' : 'Wrong:'}</span></span>`;
-    box.innerHTML = `<h3>${mark(good)}${title}</h3><p>${score}</p>${tip ? `<p class="tip"><b>Next time:</b> ${tip}</p>` : ''}<ul>${rows.map(r => `<li>${mark(r.good)}${r.art ? `<span class="art">${r.art}</span>` : ''}<div><b>${r.text}</b><small>${r.why}</small></div></li>`).join('')}</ul><p><b>You found out:</b> ${learned}</p>`;
+    const mark = ok => ok === null ? '<span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12H18"/></svg></span>' : `<span class="mark ${ok ? 'yes' : 'no'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ok ? 'M4 13L10 19L20 5' : 'M5 5L19 19M19 5L5 19'}"/></svg><span class="sr">${ok ? t.right : t.wrong}</span></span>`;
+    box.innerHTML = `<h3>${mark(good)}${title}</h3><p>${score}</p>${tip ? `<p class="tip"><b>${t.next}</b> ${tip}</p>` : ''}<ul>${rows.map(r => `<li>${mark(r.good)}${r.art ? `<span class="art">${r.art}</span>` : ''}<div><b>${r.text}</b><small>${r.why}</small></div></li>`).join('')}</ul><p><b>${t.learned}</b> ${learned}</p>`;
     box.classList.toggle('good', good);
     box.hidden = false;
   }
 
   // The button to begin again. Every game has it, in the middle of the game and at the end.
   function again(button, { hidden = false, done = false }) {
-    const text = done ? 'Try again' : 'Start over';
+    const text = done ? t.again : t.over;
     if (button.dataset.text !== text) button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5V11H11M5.6 10.5A8 8 0 1 1 5 15"/></svg><span>${text}</span>`;
     button.dataset.text = text;
     button.classList.toggle('small', !done);
@@ -188,7 +192,7 @@ const Play = (() => {
       // Small goals, with a sign on the ones that are done.
       missions(list) {
         const at = list.findIndex(m => !m.done);
-        q('.missions').innerHTML = list.map(({ text, done }, i) => `<li class="${done ? 'done' : i === at ? 'current' : ''}"><i aria-hidden="true">${done ? '✓' : i + 1}</i><span>${text}</span>${done ? '<span class="sr">(done)</span>' : ''}</li>`).join('');
+        q('.missions').innerHTML = list.map(({ text, done }, i) => `<li class="${done ? 'done' : i === at ? 'current' : ''}"><i aria-hidden="true">${done ? '✓' : i + 1}</i><span>${text}</span>${done ? `<span class="sr">${t.done}</span>` : ''}</li>`).join('');
       },
       report(result) {
         const box = q('.report');
@@ -242,7 +246,7 @@ const Play = (() => {
     button.onclick = () => {
       if (audio) { audio.close(); audio = null; } else audio = new AudioContext();
       button.setAttribute('aria-pressed', !!audio);
-      button.textContent = `Sound: ${audio ? 'on' : 'off'}`;
+      button.textContent = t.sound(!!audio);
       sound('put');
     };
   }

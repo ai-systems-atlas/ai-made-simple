@@ -1,6 +1,6 @@
 // The larger view of the drawings, on a phone.
 const { chromium } = require('playwright'),
-  { SITE, FOLDER, PICTURES } = require('./where');
+  { SITE, LANG, PLACE, LESSONS } = require('./where');
 (async () => {
   const b = await chromium.launch();
   const R = SITE;
@@ -17,10 +17,8 @@ const { chromium } = require('playwright'),
     }
   };
   for (const f of [
-    'index.html',
-    ...require('fs')
-      .readdirSync(FOLDER + 'lessons')
-      .map(f => 'lessons/' + f),
+    ...(LANG == 'en' ? ['index.html'] : []),
+    ...LESSONS.map(l => `${PLACE}${l}.html`),
   ]) {
     await p.goto(R + f);
     const before = await p.evaluate(() => document.querySelector('main').innerHTML.length);
@@ -61,13 +59,13 @@ const { chromium } = require('playwright'),
     });
     if (st) ok(f + ' ' + st, /tall/.test(st[0]));
   }
-  await p.goto(R + 'lessons/what-is-a-token.html');
+  await p.goto(`${R}${PLACE}${LESSONS.find(l => l == 'what-is-a-token') ?? LESSONS[0]}.html`);
   await p.click('.enlarge');
   await p.click('#next');
   await p.click('#next');
   await p.waitForTimeout(100);
   await p.keyboard.press('Escape');
-  await p.click('.enlarge:not(.comic) >> nth=2');
+  await p.click('.enlarge:not(.comic) >> nth=-1');
   await p.waitForTimeout(100);
   await p.keyboard.press('Escape');
   console.log(n - bad, 'of', n);

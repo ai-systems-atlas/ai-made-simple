@@ -29,7 +29,17 @@ npx --prefix source playwright install chromium
 npm test --prefix source
 ```
 
-To try one game, write a part of the name of its lesson: `node source/test/games.js token`.
+`npm run test:en --prefix source` and `npm run test:es --prefix source` test only one language. To test less, choose one program of `source/test/`, and add the language (English if you don't write it) and a part of the name of a lesson: `node source/test/games.js es machine`.
+
+| Program | What it tests |
+|---|---|
+| `pages.js` | every page: links, drawings, the player, and that nothing overflows. In Spanish, also that no English was left |
+| `zoom.js` | the larger view of the drawings, on a phone |
+| `hands.js` | dragging with a mouse and with a finger, and playing only with the keyboard |
+| `desk-game.js` | the whole game of lesson 8 |
+| `games.js` | the other games: win, lose, fix it, begin again; computer and phone, light and dark, less movement |
+
+The words that the tests look for are in `source/test/words.js`, one table for each language.
 
 ## Where to change things
 
@@ -38,6 +48,8 @@ To try one game, write a part of the name of its lesson: `node source/test/games
 | The text of a lesson | [text/lessons.js](text/lessons.js) |
 | The home page, the order of the lessons, the links | [text/pages.js](text/pages.js) |
 | What a screen reader says at each step | [text/screen-reader.js](text/screen-reader.js) |
+| A lesson in Spanish: its text, and the words of its drawings | [text/es/](text/es/). `generate` warns if the English text changed later |
+| The words of a game in each language | `site/games/<lesson>/words.js`. Only lesson 1 has it so far |
 | The drawings of a lesson | `drawings/lessons-1.js` to `lessons-5.js` |
 | The cover, the path of the home page | [drawings/cover.js](drawings/cover.js), [drawings/path.js](drawings/path.js) |
 | The drawings of the games | [drawings/games.js](drawings/games.js) |
