@@ -10,10 +10,10 @@ let lang = 'en';
 const setLang = l => {
   lang = l;
 };
-// The one place where the words of a drawing are translated. Numbers stay the same.
+// The one place where the words of a drawing are translated. Numbers and signs stay the same.
 const tr = t => {
   t = String(t);
-  if (lang === 'en' || /^\d*$/.test(t)) return t;
+  if (lang === 'en' || !/\p{L}/u.test(t)) return t;
   const found = LANGS[lang].drawings[t];
   if (!found) throw Error(`"${t}" has no translation: add it to source/text/${lang}/drawings.js`);
   return found;

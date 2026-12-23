@@ -54,4 +54,4 @@ Una máquina aprende así: intenta, revisa y ajusta, una y otra vez.
 
 ---
 
-[Todas las preguntas (en inglés)](../../README.md#the-path)
+[Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Qué es una red neuronal? →](what-is-a-neural-network.md)

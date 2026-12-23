@@ -1,3 +1,5 @@
+English | [Español](../es/lessons/what-is-a-neural-network.md)
+
 # What is a neural network?
 
 It is a team of tiny helpers that pass clues to each other until they can answer.

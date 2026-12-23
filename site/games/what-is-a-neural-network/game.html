@@ -1,11 +1,11 @@
 <section id="game" data-after="your-turn" data-play hidden>
-<h2>Turn on the light</h2>
-<p>This is one helper of the team. Each clue sends it points, and your dials decide how many. With more than 3 points, the light goes on.</p>
+<h2>[[title]]</h2>
+<p>[[intro]]</p>
 <div class="game">
 {{animals}}
 <div class="scene">
-<p class="goal"><b>Your goal</b> <span></span></p>
-<div class="shelf four" id="animals" role="group" aria-label="Try an animal"></div>
+<p class="goal"><b>[[goal]]</b> <span></span></p>
+<div class="shelf four" id="animals" role="group" aria-label="[[animals]]"></div>
 <p class="bubble" aria-live="polite"></p>
 <div class="cast net">{{robot-actor}}<svg id="net" viewBox="0 0 340 236" aria-hidden="true"><g id="wires"></g><g id="lamps"></g><circle cx="196" cy="118" r="34" fill="var(--sheet)" stroke="var(--ink)" stroke-width="4"/><text id="total" x="196" y="128" text-anchor="middle" font-size="32">0</text><use id="bulb" href="#art-bulb" x="262" y="66" width="80" height="104"/><g id="dots"></g></svg></div>
 <div class="ground plain"><div class="knobs dials" id="dials"></div></div>

@@ -43,7 +43,7 @@ module.exports = {
     ];
     const node = (c, i, hot) =>
       `<circle cx="${cx[c]}" cy="${c == 2 ? 204 : Y[i]}" r="${c == 2 ? 54 : 42}" fill="var(--${hot ? 'hot' : 'sheet'})" stroke="var(--ink)" stroke-width="3.5"/>` +
-      (c < 2 ? at(cx[c], Y[i], 1, mark[c][i]) : T(1040, 218, 'cat?', 40, { a: 0.5 }));
+      (c < 2 ? at(cx[c], Y[i], 1, mark[c][i]) : T(1040, 218, 'cat?', 40 * Math.min(1, 86 / W('cat?', 40)), { a: 0.5 }));
     const net = (hot, wide) => {
       let o = '';
       for (const a of [0, 1, 2])

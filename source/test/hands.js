@@ -176,6 +176,33 @@ const { chromium } = require('playwright'),
     },
   });
 
+  // Lesson 2 has dials: the browser moves them with the mouse, a finger or the arrow keys.
+  const dial = '#dials label:nth-child(1) input',
+    points = p => p.textContent('#dials label:nth-child(1) output');
+  const pull = async (p, m) => {
+    const box = await p.locator('#game ' + dial).boundingBox();
+    await (p.touchscreen && m('').includes('finger') ? p.touchscreen.tap : p.mouse.click).call(m('').includes('finger') ? p.touchscreen : p.mouse, box.x + box.width - 4, box.y + box.height / 2);
+    ok(m('the dial moves'), (await points(p)) == '+5', await points(p));
+  };
+  await each('what-is-a-neural-network', {
+    mouse: async (p, m) => (await p.locator('#game ' + dial).scrollIntoViewIfNeeded(), await pull(p, m)),
+    finger: async (p, m) => (await p.locator('#game ' + dial).scrollIntoViewIfNeeded(), await pull(p, m)),
+    async keyboard(p, m) {
+      await p.focus('#game .thing');
+      await p.reach(dial);
+      await p.ring('dial');
+      for (let i = 0; i < 3; i++) await p.keyboard.press('ArrowRight');
+      ok(m('the arrows move the dial'), (await points(p)) == '+3', await points(p));
+      await p.keyboard.press('ArrowLeft');
+      ok(m('and back'), (await points(p)) == '+2');
+      await p.enter('.now .go');
+      for (let i = 0; i < 60 && !(await p.isVisible('#game .report')); i++) await p.rest(300);
+      ok(m('tests'), (await p.n('.report li')) == 4);
+      await p.enter('.now .again');
+      ok(m('starts again'), (await points(p)) == '0');
+    },
+  });
+
   await b.close();
   console.log(n - bad, 'of', n);
   process.exitCode = bad || !n ? 1 : 0;

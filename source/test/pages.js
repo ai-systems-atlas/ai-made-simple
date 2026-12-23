@@ -41,7 +41,17 @@ const { chromium } = require('playwright'),
         ok(cur + ' images', await p.evaluate(() => [...document.images].every(i => i.complete && i.naturalWidth)));
         // Also while the player is in pause, with its other word.
         const cut = () =>
-          p.$$eval('button,.langs>*,nav a', a => a.filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+          p.$$eval('button,.langs>*,nav a', a =>
+            a
+              .filter(e => {
+                const r = document.createRange();
+                r.selectNodeContents(e);
+                const [t, b] = [r, e].map(x => x.getBoundingClientRect());
+                // A word can go out on the left too, and scrollWidth doesn't see it.
+                return e.offsetWidth && !e.matches('.small') && (e.scrollWidth > e.clientWidth + 1 || t.left < b.left + 2 || t.right > b.right - 2);
+              })
+              .map(e => e.textContent),
+          );
         const wide = [...(await cut()), ...(f == 'index.html' ? [] : (await p.click('#play'), await cut()))];
         ok(cur + ' buttons ' + wide, !wide.length);
         const l = await leftovers(p);

@@ -246,8 +246,10 @@ const { chromium } = require('playwright'),
           );
       };
       const A = { cat: [1, 1, 0], dog: [1, 1, 1], rabbit: [0, 1, 0], owl: [1, 0, 0] };
+      const w2 = t.network;
       for (let r = 0; r < 4; r++) {
-        const t = (await p.txt('.goal')).match(/for the (\w+)/)[1];
+        const goal = await p.txt('.goal');
+        const t = w2.animals.find(([, w]) => w.test(goal))[0];
         await set([5, 5, 5]);
         await p.go();
         await p.run(900);
@@ -258,6 +260,7 @@ const { chromium } = require('playwright'),
         }
         await p.end();
         await p.lose(t);
+        ok(p.L + ' first mistake', w2.first.test(await p.txt('.report')), await p.txt('.report'));
         let sol;
         for (let a = -5; a < 6; a++)
           for (let b = -5; b < 6; b++)
@@ -266,7 +269,8 @@ const { chromium } = require('playwright'),
         ok(p.L + ' solvable ' + t, sol);
         await set(sol);
         await p.tap('[data-animal=cat]');
-        await p.run(4000);
+        for (let i = 0; i < 20 && !w2.tried.test(await p.txt('.bubble')); i++) await p.run(400);
+        ok(p.L + ' the sum', w2.tried.test(await p.txt('.bubble')), await p.txt('.bubble'));
         await p.look('tried');
         await p.go();
         await p.end();
