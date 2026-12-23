@@ -236,6 +236,33 @@ const { chromium } = require('playwright'),
     },
   });
 
+  // Lesson 12: letters go in one of two trays.
+  const letter = '.holder .letter';
+  const trays = async p => [await p.n('#send .letter'), await p.n('#fix .letter')].join();
+  await each('how-do-we-know-it-did-well', {
+    async mouse(p, m) {
+      await p.drag(letter, '.goal');
+      ok(m('outside goes back'), (await trays(p)) == '0,0' && (await p.n(letter)) == 1);
+      await p.drag(letter, '#send');
+      await p.drag(letter, '#fix');
+      ok(m('stays in its tray'), (await trays(p)) == '1,1');
+    },
+    async finger(p, m) {
+      const moved = await p.swipe(letter, '#fix');
+      ok(m('stays in its tray'), (await trays(p)) == '0,1');
+      ok(m('the page stays still'), moved < 2, moved);
+    },
+    async keyboard(p, m) {
+      await p.focus('#game .letter');
+      for (let i = 0; i < 4; i++) {
+        await p.enter(letter);
+        await p.enter(i % 2 ? '#fix' : '#send');
+      }
+      ok(m('all in their trays'), (await trays(p)) == '2,2');
+      await p.ring('go');
+    },
+  });
+
   // Lesson 2 has dials: the browser moves them with the mouse, a finger or the arrow keys.
   const dial = '#dials label:nth-child(1) input',
     points = p => p.textContent('#dials label:nth-child(1) output');

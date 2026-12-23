@@ -44,6 +44,14 @@ module.exports = {
     },
     rag: { right: /this year|Library rules|library card|^The market|Horses at/, sure: /I’m sure/ },
     tools: { mission: n => `Mission ${n} of 3`, stuck: /is stuck/, bought: /It bought/, emma: /went to Emma/, saidEmma: /you said Emma/, saidYes: /You said yes/ },
+    letters: {
+      has: [/Saturday/, /at 10|, 10/, /water/],
+      trouble: n => (n > 1 ? n + ' letters caused' : 'One letter caused'),
+      calm: /No trouble/,
+      perfect: /Perfect! You caught/,
+      changed: n => RegExp(`It changed ${n} of 4`),
+      look: /^Look again at the letter: (is it on Saturday|is it at 10|does it ask for water)\?$/,
+    },
     agent: { job: '1. The job: ', empty: /^Point 1 is empty/, copied: /^(Copied|The message is selected)/ },
   },
   es: {
@@ -91,5 +99,13 @@ module.exports = {
     },
     rag: { right: /este año|Reglas de la biblioteca|Tu tarjeta|^El mercado|Caballos en/, sure: /¡Estoy seguro!/ },
     tools: { mission: n => `Misión ${n} de 3`, stuck: /está atascado/, bought: /Compró/, emma: /le llegó a Emma/, saidEmma: /dijiste Emma/, saidYes: /Dijiste que sí/ },
+    letters: {
+      has: [/sábado/i, /a las 10|, 10/, /agua/],
+      trouble: n => (n > 1 ? n + ' cartas le causaron' : 'Una carta le causó'),
+      calm: /Sam no tuvo problemas/,
+      perfect: /¡Perfecto! Lo descubriste/,
+      changed: n => RegExp(`Cambió ${n} de 4`),
+      look: /^Mira otra vez la carta: ¿(es el sábado|es a las 10|pide traer agua)\?$/,
+    },
   },
 };

@@ -1,3 +1,5 @@
+English | [Español](../es/lessons/how-do-we-know-it-did-well.md)
+
 # How do we know it did well?
 
 Like a teacher: with a list of what "good" means, and more than one test.

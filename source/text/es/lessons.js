@@ -200,4 +200,38 @@ La pregunta clave es: ¿se puede hacer cada parte sin esperar a las otras? Si la
 - **Quien prueba también puede equivocarse.** Muchas veces es otra IA, así que una persona debe probar los platos importantes.`,
     one: 'Empieza con un solo agente. Agrega más solo si el trabajo se puede dividir en tareas separadas.',
   },
+  'how-do-we-know-it-did-well': {
+    from: '7707947f4c8c',
+    title: "¿Cómo sabemos si lo hizo bien?",
+    strip:
+      'Cómic de cuatro viñetas numeradas. 1: el robot hizo una invitación para el domingo, pero pediste el sábado. 2: con una lista se descubre que el día está mal. 3: diez intentos, 6 están bien. 4: después de un cambio, 9 de 10 están bien.',
+    answer: 'Como en la escuela: con una lista de lo que significa "bien", y con más de una prueba.',
+    alt: 'Alguien revisa una invitación con una lista. El día está mal, así que se corrige y se prueba otra vez con diez ejemplos.',
+    explain: `Pediste una invitación para el sábado, y el robot escribió domingo. La invitación se ve preciosa, así que es fácil no notar el error. Por eso una buena maestra no se pregunta "¿Me gusta?", sino que sigue una lista: ¿está bien el día?, ¿la hora?, ¿el lugar?
+
+Una invitación bien hecha puede ser pura suerte, porque la IA no siempre escribe lo mismo. Entonces pedimos diez distintas: 6 de 10 están bien. Luego cambiamos algo, por ejemplo explicamos mejor la tarea, y repetimos la misma prueba: 9 de 10. Es una buena señal de que el cambio ayudó. Sin la prueba, solo tendríamos una impresión.`,
+    body: `## Te toca
+
+Ahora calificas tú. Lee la respuesta del cuadro blanco y revísala con la lista de abajo.
+
+{{you-are-the-teacher | Tarea: explica la lluvia a alguien de seis años. Respuesta: El agua sube del mar y forma nubes. Cuando las nubes pesan mucho, el agua cae. A esto lo llamamos precipitación. Lista: ¿es verdad?, ¿dos oraciones o menos?, ¿sin palabras difíciles?}}
+
+### La respuesta
+
+- **¿Es verdad?** Sí.
+- **¿Dos oraciones o menos?** No, son tres.
+- **¿Sin palabras difíciles?** No: "precipitación".
+
+La respuesta es verdadera y está bien escrita, así que dan ganas de ponerle una estrella. Pero alguien de seis años se quedaría atascado en "precipitación". La lista te hizo mirar cada cosa por separado, y también te muestra cómo arreglarlo: quita la última oración y pasa las tres revisiones.
+
+## Dónde deja de funcionar la comparación
+
+- **Escribe la lista primero.** Si la escribes después de leer la respuesta, es fácil perdonar errores.
+- **Cada cosa la revisa alguien distinto.** Un programa puede contar oraciones. Una persona puede notar si el texto es amable. Otra IA puede ayudar cuando hay muchas respuestas, pero revisa también su trabajo.
+- **Usa tareas reales.** Incluye las difíciles y las que salieron mal antes.
+- **Una diferencia pequeña puede ser suerte.** Pasar de 8 a 9 de 10 demuestra muy poco. Prueba más ejemplos antes de decidir.
+- **Una buena nota no es una promesa.** Un 9 de 10 en tu lista no dice nada de lo que falta en ella.`,
+    one: '"Se ve bien" es una impresión. Una lista y varias pruebas te dicen más.',
+    src: 'Las invitaciones y las notas son un ejemplo inventado. En el trabajo con IA esto se llama *evaluación*; en inglés, *evals*.',
+  },
 };

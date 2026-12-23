@@ -6,4 +6,5 @@ module.exports = {
   'what-is-rag': ["¿A qué hora abre la biblioteca?", "¿Tal vez a las 8? ¿O a las 10?", "", "Biblioteca. Abierta de 9 a 5. Sábado: cerrada.", "¡A las 9!", "Guía local, página 4."],
   'what-is-an-agent': ["¿Necesito paraguas mañana?", "Necesito el clima de mañana.", "Tiene clima, calendario y calculadora. Elige el clima.", "Lluvia a las 3 de la tarde.", "Pensar, usar una herramienta, mirar y volver a pensar.", "¡Sí, llévalo!"],
   'how-do-many-agents-work-together': ["Sopa, ensalada y pastel.", "", "Uno hace la sopa, otro la ensalada y otro el pastel.", "", "A la ensalada le falta sal.", ""],
+  'how-do-we-know-it-did-well': ["Dice domingo. Pediste el sábado a las 4 de la tarde, en el parque.", "", "¿Está bien el día? ¿La hora? ¿El lugar?", "La hora y el lugar están bien.", "6 de 10 están bien.", "Antes, 6 de 10. Después, 9 de 10."],
 };

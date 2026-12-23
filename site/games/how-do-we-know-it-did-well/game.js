@@ -3,23 +3,8 @@
 const $ = id => document.getElementById(id);
 const root = $('game'), ui = Play.ui(root), story = Play.story();
 const [robot, sam] = [...root.querySelectorAll('.actor')].map(Play.actor);
-const CHECKS = ['Is it on Saturday?', 'Is it at 10?', 'Does it ask for water?'];
-// `has` answers the three checks. miss: what is wrong. sam: what happens to Sam.
-const LETTERS = {
-  nice: [
-    { text: 'Hi Sam! The sun is calling us! Come and play in the park this Sunday at 10. It will be the best day ever! Bring water!', has: [0, 1, 1], miss: 'It says Sunday.', sam: 'I went on Sunday, and nobody was there!' },
-    { text: 'Dear Sam, let’s run, laugh and climb the big tree together! We meet in the park on Saturday at 10. I can’t wait to see you!', has: [1, 1, 0], miss: 'It forgets the water.', sam: 'I had no water, and I was so thirsty!' },
-    { text: 'Hello, my dear friend Sam! A wonderful Saturday in the park is waiting for you at 2! Bring water, and your biggest smile!', has: [1, 0, 1], miss: 'It says 2, not 10.', sam: 'I came at 2, and you were all gone!' },
-  ],
-  plain: [
-    { text: 'Sam. Park. Saturday, 10. Bring water.', has: [1, 1, 1] },
-    { text: 'Hello Sam. We go to the park on Saturday at 10. Please bring some water.', has: [1, 1, 1] },
-  ],
-  other: [
-    { text: 'Sam: park, Saturday at 10. Bring a ball.', has: [1, 1, 0], miss: 'It asks for a ball, not for water.', sam: 'I had a ball, but no water!' },
-    { text: 'Hooray, Sam! On Saturday at 10 we meet in the park for a day full of games. Don’t forget your water!', has: [1, 1, 1] },
-  ],
-};
+// All the words are in words.js, also the letters.
+const t = WORDS[document.documentElement.lang], CHECKS = t.checks, LETTERS = t.letters;
 let letters, at, phase, stamps;
 
 const ok = l => l.has.every(Boolean);
@@ -37,9 +22,9 @@ const tray = l => $(l ? 'send' : 'fix').querySelector('.inside');
 
 const feel = () => {
   const l = letters[at];
-  $('desk').innerHTML = `<p class="count">Letter ${at + 1} of ${letters.length}, by feeling</p><div class="holder"></div>`;
+  $('desk').innerHTML = `<p class="count">${t.count.feeling(at + 1, letters.length)}</p><div class="holder"></div>`;
   $('desk').lastChild.append(make(l));
-  ui.now('Read it once, quickly. Drag it to a tray, or tap it and then the tray.', { again: at ? 'start' : '' });
+  ui.now(t.now.read, { again: at ? 'start' : '' });
 };
 const sort = (el, target, rest) => {
   if (phase !== 'feel') return rest();
@@ -48,47 +33,47 @@ const sort = (el, target, rest) => {
   Play.sound('put');
   Play.move(cards(), () => { rest(); target.querySelector('.inside').append(el); el.disabled = true; });
   robot.mood(sent ? 'happy' : 'calm'); robot.look(target);
-  ui.says('mid', sent ? 'You like it! Off it goes.' : 'Oh. What is wrong with it?');
+  ui.says('mid', sent ? t.says.liked : t.says.wrong);
   if (++at < letters.length) { feel(); return $('desk').querySelector('.letter').focus({ preventScroll: true }); }
   phase = 'sent';
-  $('desk').innerHTML = '<p class="count">All four letters are in the trays.</p>';
-  ui.now('Now Sam reads the letters that you sent.', { go: 'Give them to Sam', call: true, again: 'start' });
+  $('desk').innerHTML = `<p class="count">${t.count.sorted}</p>`;
+  ui.now(t.now.sent, { go: t.go.give, call: true, again: 'start' });
   ui.go.focus({ preventScroll: true });
 };
 // What happens with the letters that were sent by feeling.
 const deliver = async () => {
   const wait = story.begin(), sent = letters.filter(l => l.felt), bad = sent.filter(l => !ok(l));
   phase = 'busy';
-  ui.now('Sam is reading.', { go: 'Reading…', ready: false, again: 'start' });
+  ui.now(t.now.reading, { go: t.go.reading, ready: false, again: 'start' });
   who('sam');
   sam.svg.dataset.friend = 'sam';
   sam.mood('calm');
-  ui.says('mid', sent.length ? 'A letter for me!' : 'No letters for me?');
+  ui.says('mid', sent.length ? t.says.forMe : t.says.none);
   await wait(1200);
   for (const l of sent) {
     const card = cards().find(c => c.letter === l);
     Play.hop(card);
     sam.mood(ok(l) ? 'happy' : 'worried');
-    ui.says('mid', `Letter ${number(l)}: ${ok(l) ? 'I have everything I need!' : l.sam}`);
+    ui.says('mid', t.letter(number(l), ok(l) ? t.says.all : l.sam));
     Play.sound(ok(l) ? 'add' : 'fall');
     if (!ok(l)) Play.shake(sam.svg);
     await wait(2100);
   }
   phase = 'ready';
   if (!sent.length) sam.mood('worried');
-  $('desk').innerHTML = '<p class="count">Now the same letters again, with a list of three questions.</p>';
-  ui.now(bad.length ? `${bad.length > 1 ? `${bad.length} letters` : 'One letter'} caused trouble for Sam. Can a list help?` : 'No trouble for Sam! Will the list say the same?', { go: 'Check with a list', call: true, again: 'start' });
+  $('desk').innerHTML = `<p class="count">${t.count.again}</p>`;
+  ui.now(bad.length ? t.now.trouble(bad.length) : t.now.calm, { go: t.go.list, call: true, again: 'start' });
   ui.go.focus({ preventScroll: true });
 };
 const check = () => {
   const l = letters[at];
   stamps = [];
-  $('desk').innerHTML = `<p class="count">Letter ${at + 1} of ${letters.length}, with the list</p><div class="exam"><div class="holder"></div><div class="list">${CHECKS.map((c, i) => `<div role="group" aria-label="${c}"><span>${c}</span><button data-check="${i}" data-is="1">Yes</button><button data-check="${i}" data-is="0">No</button></div>`).join('')}</div></div>`;
+  $('desk').innerHTML = `<p class="count">${t.count.list(at + 1, letters.length)}</p><div class="exam"><div class="holder"></div><div class="list">${CHECKS.map((c, i) => `<div role="group" aria-label="${c}"><span>${c}</span><button data-check="${i}" data-is="1">${t.yes}</button><button data-check="${i}" data-is="0">${t.no}</button></div>`).join('')}</div></div>`;
   const card = make(l);
   card.disabled = true;
   $('desk').querySelector('.holder').append(card);
   robot.mood('happy'); robot.look(card);
-  ui.now('Answer the three questions: tap Yes or No.', { again: 'start' });
+  ui.now(t.now.answer, { again: 'start' });
 };
 const stamp = async b => {
   if (phase !== 'list') return;
@@ -98,7 +83,7 @@ const stamp = async b => {
     Play.shake(b);
     Play.sound('fall');
     robot.mood('worried');
-    return ui.says('mid', `Look again at the letter: ${CHECKS[i].toLowerCase()}`);
+    return ui.says('mid', t.says.look(CHECKS[i]));
   }
   stamps[i] = true;
   b.classList.add('stamped');
@@ -106,15 +91,15 @@ const stamp = async b => {
   Play.pop(b);
   Play.sound('add');
   robot.mood(yes ? 'happy' : 'worried');
-  ui.says('mid', yes ? 'Yes! That is right.' : l.miss);
+  ui.says('mid', yes ? t.says.right : l.miss);
   if (stamps.filter(Boolean).length < CHECKS.length) return $('desk').querySelector('.list button:enabled').focus({ preventScroll: true });
   const wait = story.begin(), card = $('desk').querySelector('.letter');
   phase = 'moving';
-  ui.now('The list decides.', { again: 'start' });
+  ui.now(t.now.decides, { again: 'start' });
   await wait(1100);
   Play.move([card], () => tray(ok(l)).append(card));
   robot.mood(ok(l) ? 'happy' : 'calm'); robot.look(card);
-  ui.says('mid', ok(l) ? '3 of 3: send it!' : `${l.has.filter(Boolean).length} of 3: fix it first.`);
+  ui.says('mid', t.says.grade(l.has.filter(Boolean).length));
   Play.sound('put');
   await wait(1100);
   if (++at < letters.length) { phase = 'list'; check(); return $('desk').querySelector('.list button').focus({ preventScroll: true }); }
@@ -123,21 +108,21 @@ const stamp = async b => {
 const finish = () => {
   const changed = letters.filter(l => l.felt !== ok(l)), hidden = changed.filter(l => l.felt).length, all = !changed.length;
   phase = 'done';
-  $('desk').innerHTML = '<p class="count">Now every letter is in the right tray.</p>';
+  $('desk').innerHTML = `<p class="count">${t.count.done}</p>`;
   who('sam');
   sam.mood('happy');
-  ui.says('mid', 'Saturday, at 10, with water. I’ll be there!');
+  ui.says('mid', t.says.end);
   ui.report({
     good: true,
-    title: all ? 'Perfect! You caught everything the first time' : `The list helped! It changed ${changed.length} of ${letters.length}`,
-    score: all ? 'Maybe you already had a list in your head.' : hidden ? `By feeling, you sent ${hidden} ${hidden > 1 ? 'letters' : 'letter'} with a mistake. The list found ${hidden > 1 ? 'them' : 'it'}.` : 'By feeling, you stopped a letter that had everything Sam needs.',
+    title: all ? t.title.all : t.title.helped(changed.length, letters.length),
+    score: all ? t.score.all : hidden ? t.score.hidden(hidden) : t.score.stopped,
     rows: letters.map(l => ({
-      good: l.felt === ok(l) || null, text: `Letter ${number(l)}: ${ok(l) ? 'send it' : `fix it first. ${l.miss}`}`,
-      why: l.felt === ok(l) ? 'Your feeling and the list agree.' : ok(l) ? 'By feeling, you wanted to fix it. It is plain, but nothing is missing.' : 'By feeling, you sent it. A mistake is easy to miss when you only read quickly.',
+      good: l.felt === ok(l) || null, text: t.letter(number(l), ok(l) ? t.row.send : `${t.row.fix} ${l.miss}`),
+      why: l.felt === ok(l) ? t.why.agree : ok(l) ? t.why.plain : t.why.missed,
     })),
-    learned: 'A feeling says how much you like a letter. A list says what is wrong, so you know what to fix. And with a list, everyone gives the same grade.',
+    learned: t.learned,
   });
-  ui.now(all ? 'You did it! Try again with other letters.' : 'You did it! Try again with other letters: can you catch everything the first time?', { again: 'done' });
+  ui.now(all ? t.now.perfect : t.now.won, { again: 'done' });
 };
 const start = () => {
   story.cancel();
@@ -146,10 +131,10 @@ const start = () => {
   at = 0; phase = 'feel';
   ui.clear();
   root.querySelectorAll('.inside').forEach(b => b.replaceChildren());
-  ui.goal('Sam must know three things: come to the park on Saturday, at 10, and bring water. Send only the letters that say all three.');
+  ui.goal(t.goal);
   who('robot');
   robot.mood('proud'); robot.look(null);
-  ui.says('mid', 'I wrote four letters for Sam. They are all wonderful!');
+  ui.says('mid', t.says.hello);
   feel();
 };
 Play.drag(root, '.letter', { targets: [$('send'), $('fix')], drop: sort, follow: robot.look });
@@ -160,7 +145,7 @@ ui.go.onclick = () => {
   root.querySelectorAll('.inside').forEach(b => b.replaceChildren());
   who('robot');
   phase = 'list'; at = 0;
-  ui.says('mid', 'The same letters. Ask me one thing at a time.');
+  ui.says('mid', t.says.same);
   check();
   $('desk').querySelector('.list button').focus({ preventScroll: true });
 };

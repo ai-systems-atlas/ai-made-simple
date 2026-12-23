@@ -105,7 +105,7 @@ const salad = (x, y, z) =>
 const invite = (d, c = 'sheet') =>
   box(430, 60, 330, 300, 'sheet', 10) +
   at(700, 106, 0.7, cake(0, 0, 1)) +
-  T(456, 122, "Leo's party!", 44, { f: C }) +
+  T(456, 122, "Leo's party!", 44 * Math.min(1, 205 / W("Leo's party!", 44, C)), { f: C }) +
   (c == 'sheet' ? '' : `<rect x="446" y="158" width="200" height="56" rx="10" fill="var(--${c})"/>`) +
   T(456, 202, d, 44) +
   T(456, 262, '4 pm', 44) +

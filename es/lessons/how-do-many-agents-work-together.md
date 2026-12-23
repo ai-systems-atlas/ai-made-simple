@@ -54,4 +54,4 @@ Empieza con un solo agente. Agrega más solo si el trabajo se puede dividir en t
 
 ---
 
-[← ¿Qué es un agente?](what-is-an-agent.md) · [Todas las preguntas (en inglés)](../../README.md#the-path)
+[← ¿Qué es un agente?](what-is-an-agent.md) · [Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Cómo sabemos si lo hizo bien? →](how-do-we-know-it-did-well.md)

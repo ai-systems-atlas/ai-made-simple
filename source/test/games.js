@@ -581,12 +581,13 @@ const { chromium } = require('playwright'),
     });
 
     await run('how-do-we-know-it-did-well', async p => {
-      const good = t => /Saturday/.test(t) && /at 10|, 10/.test(t) && /water/.test(t);
+      const L = t.letters,
+        good = text => L.has.every(x => x.test(text));
       for (let r = 0; r < (mi ? 4 : 8); r++) {
         const all = [];
         for (let i = 0; i < 4; i++) {
-          const t = await p.txt('.holder .letter span'),
-            g = good(t);
+          const text = await p.txt('.holder .letter span'),
+            g = good(text);
           all.push(g);
           await p.look('letter');
           await p.tap('.holder .letter');
@@ -608,30 +609,30 @@ const { chromium } = require('playwright'),
           sentBad = r % 4 == 0 || r % 4 == 3 ? 4 - N : 0;
         ok(
           p.L + ' trouble',
-          sentBad ? now.includes(sentBad > 1 ? sentBad + ' letters' : 'One letter') : /No trouble/.test(now),
+          sentBad ? now.startsWith(L.trouble(sentBad)) : L.calm.test(now),
           now,
         );
         await p.go();
         await p.run(50);
         for (let i = 0; i < 4; i++) {
-          const t = await p.txt('.holder .letter span'),
-            c = [/Saturday/.test(t), /at 10|, 10/.test(t), /water/.test(t)];
+          const text = await p.txt('.holder .letter span'),
+            c = L.has.map(x => x.test(text));
           await p.look('list');
           for (let k = 0; k < 3; k++) {
             const s = v => `[data-check="${k}"][data-is="${+v}"]`;
             await p.tap(s(!c[k]));
-            ok(p.L + ' look again', /^Look again/.test(await p.txt('.bubble')) && !(await p.$('.stamped' + s(!c[k]))));
+            ok(p.L + ' look again', L.look.test(await p.txt('.bubble')) && !(await p.$('.stamped' + s(!c[k]))));
             await p.tap(s(c[k]));
           }
           await p.run(1300);
           await p.run(1300);
         }
-        const t = await p.end();
+        const said = await p.end();
         await p.win('r' + r);
         const rows = await p.rows(),
           felt = all.map(g => (r % 4 == 0 ? true : r % 4 == 1 ? false : r % 4 == 2 ? g : !g));
         ok(p.L + ' rows', rows.join() == all.map((g, i) => (g == felt[i] ? 1 : null)).join(), rows);
-        ok(p.L + ' title', r % 4 == 2 ? /Perfect/.test(t) : t.includes(`changed ${rows.filter(x => x === null).length} of 4`), t);
+        ok(p.L + ' title', (r % 4 == 2 ? L.perfect : L.changed(rows.filter(x => x === null).length)).test(said), said);
         ok(p.L + ' trays', (await p.$$eval('#send .letter', a => a.length)) == N);
         await p.retry('');
       }
