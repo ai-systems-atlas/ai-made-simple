@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
 import { checkSite, checkSource, slug as headingId, stopIf } from './check.js';
+import { head, shareImage, sitemap } from './search.js';
 
 const REPO = 'https://github.com/ai-systems-atlas/ai-made-simple';
 
@@ -18,6 +19,7 @@ const slugs = dir => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.ends
 // Where the lessons of each language are, from the main folder. The slugs are the same in all of them.
 const PLACES = { en: '', es: 'es/' };
 const LESSONS = Object.fromEntries(Object.entries(PLACES).map(([lang, place]) => [lang, slugs(path.join(root, place, 'lessons'))]));
+const PAGES = Object.entries(PLACES).flatMap(([lang, place]) => [`${place}index.html`, ...LESSONS[lang].map(l => `${place}lessons/${l}.html`)]);
 // The words of the page that are not in the Markdown. The scripts have their own.
 const WORDS = {
   en: { about: 'Complex concepts. Simple explanations.', back: 'Back', pause: 'Pause', next: 'Next', speed: 'Speed', slow: 'Slow', normal: 'Normal', keys: 'You can also use the ← and → keys.', now: 'Now', soundOff: 'Sound: off' },
@@ -60,7 +62,7 @@ ${mergeDrawing(name)}
 const sections = html => `<section id="top">${html.replace(/<h2>(.*?)<\/h2>/g, (_, t) =>
   `</section><section id="${headingId(t)}"><h2>${t}</h2>`)}</section>`;
 
-function write(file, { title, about, html, scripts = [], kind, lang = 'en' }) {
+function write(file, { about, html, scripts = [], kind, lang = 'en' }) {
   const up = '../'.repeat(file.split('/').length - 1);
   html = html.replace(/href="([^"]+)"/g, (_, href) => {
     if (/^(\.\.\/)+issues$/.test(href)) href = `${REPO}/issues`;
@@ -71,8 +73,8 @@ function write(file, { title, about, html, scripts = [], kind, lang = 'en' }) {
   });
   for (const [, img] of html.matchAll(/(?:\.\.\/)*assets\/((?:\w+\/)?[\w-]+\.svg)/g)) copy(path.join(root, 'assets', img), `assets/${img}`);
   fs.writeFileSync(path.join(out, file), `<!DOCTYPE html>
-<html lang="${lang}"><head><meta charset="utf-8"><title>${title}</title>
-<meta name="description" content="${about.replace(/"/g, '&quot;')}">
+<html lang="${lang}"><head><meta charset="utf-8">
+${head(file, about, PAGES)}
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="${up}style.css"></head><body class="${kind}">
 <main>${html}</main>${[...scripts, 'zoom.js'].map(s => `\n<script src="${up}${s}"></script>`).join('')}
@@ -116,7 +118,7 @@ function lesson(slug, lang) {
     for (const f of fs.readdirSync(dir).filter(f => !/\.(html|svg)$/.test(f))) copy(path.join(dir, f), `games/${slug}/${f}`);
     scripts.push(...fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort((a, b) => (a === 'game.js') - (b === 'game.js')).map(f => `games/${slug}/${f}`));
   }
-  write(`${PLACES[lang]}lessons/${slug}.html`, { title: md.match(/^# (.+)/)[1], about: md.split('\n\n')[1], html: html + nav, scripts, kind: 'lesson', lang });
+  write(`${PLACES[lang]}lessons/${slug}.html`, { about: md.split('\n\n')[1], html: html + nav, scripts, kind: 'lesson', lang });
 }
 
 const places = md => [...md.matchAll(/^## (.+)$/gm)].map(m => headingId(m[1]));
@@ -138,7 +140,7 @@ function home(lang) {
     return `<a class="spot" tabindex="-1" aria-hidden="true" href="lessons/${slug}.md" style="left:${x / 12}%;top:${y / 10.7}%;width:${w / 12}%;height:${h / 10.7}%"></a>`;
   }).join('');
   const html = sections(languages + marked.parse(md)).replace(/<picture>(?:(?!<\/picture>)[\s\S])*path-light[\s\S]*?<\/picture>/, p => `<div class="map">${p}${spots}</div>`);
-  write(`${PLACES[lang]}index.html`, { title: 'AI Made Simple', about: WORDS[lang].about, html, kind: 'home', lang });
+  write(`${PLACES[lang]}index.html`, { about: WORDS[lang].about, html, kind: 'home', lang });
 }
 
 stopIf(checkSource(root));
@@ -148,6 +150,8 @@ copy(path.join(site, 'style.css'), 'style.css');
 copy(path.join(site, 'player.js'), 'player.js');
 copy(path.join(site, 'zoom.js'), 'zoom.js');
 copy(path.join(site, 'fonts'), 'fonts');
+for (const lang in PLACES) copy(path.join(root, shareImage(lang)), shareImage(lang));
+fs.writeFileSync(path.join(out, 'sitemap.xml'), sitemap(PAGES));
 for (const lang in PLACES) home(lang);
 for (const lang in PLACES) LESSONS[lang].forEach(slug => lesson(slug, lang));
 stopIf(checkSite(out));

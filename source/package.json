@@ -6,6 +6,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "generate": "node generate.js",
+    "share": "node share.js",
     "test:en": "node test/pages.js && node test/zoom.js && node test/hands.js && node test/desk-game.js && node test/games.js",
     "test:es": "node test/pages.js es && node test/zoom.js es && node test/hands.js es && node test/desk-game.js es && node test/games.js es",
     "test": "npm run test:en && npm run test:es"

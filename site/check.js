@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LANGS, searchProblems, shareImage, titleProblems } from './search.js';
 
 export const slug = title => title.toLowerCase().replace(/<.*?>|[^\p{L}\p{N}_\s-]/gu, '').trim().replace(/\s+/g, '-');
 
@@ -23,7 +24,9 @@ export function checkSource(root) {
   const lessons = list(path.join(root, 'lessons'), '.md').map(f => f.slice(0, -3));
   const pages = PLACES.flatMap(place => [`${place}README.md`, ...lessons.map(l => `${place}lessons/${l}.md`)]);
   for (const page of pages) if (!exists(path.join(root, page))) problems.push(`${page} is missing`);
+  for (const lang of LANGS) if (!exists(path.join(root, shareImage(lang)))) problems.push(`${shareImage(lang)} is missing: npm run share --prefix source`);
   if (problems.length) return problems;
+  problems.push(...titleProblems(lessons));
   const text = Object.fromEntries(pages.map(p => [p, fs.readFileSync(path.join(root, p), 'utf8')]));
   const headings = page => [...text[page].matchAll(/^#+ (.+)$/gm)].map(m => slug(m[1]));
 
@@ -81,6 +84,7 @@ export function checkSite(out) {
     sections.forEach(([, , after], i) => { if (after && sections[i - 1]?.[1] !== after) problems.push(`_site/${page}: the game is not after "${after}"`); });
   }
   for (const [file, css] of Object.entries(styles)) for (const [, link] of css.matchAll(/url\(["']?([^"')]+)/g)) look(file, link);
+  problems.push(...searchProblems(out, text));
   return problems;
 }
 

@@ -55,6 +55,14 @@ stops('the Spanish index forgets a lesson', /es\/README\.md: the list does not h
 stops('a file is missing in the finished site', /path-light\.svg" does not exist/, c => c.remove('_site/assets/path-light.svg'), 'check.js');
 stops('a finished page uses a file outside _site', /is outside _site/, c => c.change('_site/index.html', 'assets/path-light.svg', '../assets/path-light.svg'), 'check.js');
 
+stops('a lesson has no title for the search engines', /"what-is-rag" has no title in "es"/, c => c.change('site/search.js', "'what-is-rag': '¿Qué es RAG en IA?',", ''));
+stops('two pages have the same title', /has the same title as/, c => c.change('site/search.js', "'what-is-rag': 'What is RAG in AI?'", "'what-is-rag': 'What is a token in AI?'"));
+stops('the picture to share is missing', /assets\/es\/share\.png is missing/, c => c.remove('assets/es/share.png'));
+stops('a finished page is not in the sitemap', /lessons\/what-is-rag\.html: must be once in sitemap\.xml/, c => c.change('_site/sitemap.xml', '<loc>https://ai-systems-atlas.github.io/ai-made-simple/lessons/what-is-rag.html</loc>', ''), 'check.js');
+stops('a page has no canonical address', /_site\/index\.html: needs one canonical link/, c => c.change('_site/index.html', 'rel="canonical"', 'rel="other"'), 'check.js');
+stops('a translation does not link back', /es\/index\.html does not link back to it/, c => c.change('_site/es/index.html', 'hreflang="en"', 'hreflang="fr"'), 'check.js');
+stops('a page cannot be shared well', /the tag "og:image" is missing/, c => c.change('_site/es/index.html', 'property="og:image"', 'property="og:picture"'), 'check.js');
+
 // A finished copy of the site, for the tests that look at the pages themselves.
 async function withSite(look) {
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-made-simple-'));
@@ -74,7 +82,8 @@ test('the pages only use relative paths to their own files, so they also open fr
     if (file.endsWith('.js')) { assert.doesNotMatch(text, /\bfetch\(|XMLHttpRequest|^import /m, `${file} loads something that a browser blocks from a folder`); continue; }
     if (file.endsWith('.html')) assert.doesNotMatch(text, /<script[^>]*type="module"/, `${file} uses a module, and a browser blocks it from a folder`);
     const used = file.endsWith('.css') ? /url\(["']?([^"')]+)/g : /<(?:link|script|img|source)\b[^>]*? (?:src|srcset|href)="([^"]*)"/g;
-    const links = [...text.matchAll(used)].map(m => m[1]);
+    // The canonical and alternate links only say an address: the browser loads nothing from them.
+    const links = [...text.replace(/<link rel="(?:canonical|alternate)"[^>]*>/g, '').matchAll(used)].map(m => m[1]);
     if (file.endsWith('.html')) assert.ok(links.length, `${file} uses no files: update this test`);
     for (const link of links) assert.doesNotMatch(link, /^(\/|[a-z][a-z+.-]*:(?!image\/|font\/))/i, `${file}: "${link}" is not a relative path`);
     for (const [, link] of text.matchAll(/ href="([^"]*)"/g)) assert.doesNotMatch(link, /^(\/|file:)/i, `${file}: "${link}" is not a relative path`);

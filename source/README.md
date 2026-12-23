@@ -20,6 +20,12 @@ npm test --prefix site             # breaks copies of the site on purpose, to se
 npm start --prefix site            # opens the site at http://127.0.0.1:4173, only for this computer. Ctrl+C stops it
 ```
 
+If the cover changes, make the pictures for sharing again. This one uses the browser of the tests, below.
+
+```sh
+npm run share --prefix source      # assets/share.png and assets/es/share.png, for LinkedIn, WhatsApp and others
+```
+
 `generate` only writes the files that changed. If you didn't change anything, it says `0 files written`.
 
 To try the games in a real browser, download it once and run the tests after a build. They take several minutes.
@@ -53,6 +59,8 @@ The words that the tests look for are in `source/test/words.js`, one table for e
 | The words of a game in each language | `site/games/<lesson>/words.js` |
 | The drawings of a lesson | `drawings/lessons-1.js` to `lessons-5.js` |
 | The cover, the path of the home page | [drawings/cover.js](drawings/cover.js), [drawings/path.js](drawings/path.js) |
+| The picture for sharing the site | [share.js](share.js) |
+| The title of each page in search results, the public address of the site | `site/search.js`, by hand |
 | The drawings of the games | [drawings/games.js](drawings/games.js) |
 | The robot, the crayon lines, the colors | [drawings/crayon.js](drawings/crayon.js), [drawings/scene.js](drawings/scene.js) |
 | How a game works | `site/games/<lesson>/`, by hand: it is not generated |
