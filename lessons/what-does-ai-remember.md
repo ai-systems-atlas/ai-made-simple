@@ -1,3 +1,5 @@
+English | [Español](../es/lessons/what-does-ai-remember.md)
+
 # What does AI remember?
 
 Only what fits on its desk right now.

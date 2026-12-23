@@ -146,3 +146,4 @@ input:not([type=range]),textarea{font:inherit;color:var(--ink);background:var(--
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .langs{display:flex;gap:10px;justify-content:flex-end;margin:0 0 6px;font-size:19px}.langs>*{padding:2px 14px;border:2.5px solid var(--ink);border-radius:14px;font-weight:400;color:var(--ink);text-decoration:none}.langs b{background:var(--yellow);color:#26262e}
+:lang(es) .wall.empty::after{content:"Ya diste todas las notas."}:lang(es) .desk4.full>div:first-child::after{content:"Va a caer"}

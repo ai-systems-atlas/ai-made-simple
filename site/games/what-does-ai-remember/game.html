@@ -1,20 +1,20 @@
 <section id="game" data-after="your-turn" data-play hidden>
-<h2>Bake a birthday cake</h2>
-<p>The robot bakes the cake, but it only knows what is on its desk.</p>
+<h2>[[title]]</h2>
+<p>[[intro]]</p>
 <div class="game">
 {{pieces}}
 <div class="scene" id="scene">
-<p class="goal"><b>Your goal</b> <span id="goal"></span></p>
+<p class="goal"><b>[[goal]]</b> <span id="goal"></span></p>
 <div class="order"><b id="for"></b><ul id="order"></ul></div>
-<div class="wall" id="wall" role="group" aria-label="Notes to give to the robot"></div>
+<div class="wall" id="wall" role="group" aria-label="[[wall]]"></div>
 <p class="bubble" id="bubble" aria-live="polite"></p>
 <div class="cast">{{robot-actor}}{{cake}}{{friends}}</div>
-<div class="desk4" id="desk" role="group" aria-label="On the robot's desk"></div>
-<div class="ground"><p id="lost"></p><div id="floor" role="group" aria-label="On the floor"></div></div>
+<div class="desk4" id="desk" role="group" aria-label="[[desk]]"></div>
+<div class="ground"><p id="lost"></p><div id="floor" role="group" aria-label="[[floor]]"></div></div>
 </div>
 <div class="report" id="report" tabindex="-1" hidden></div>
-<div class="now"><p><b>Now</b> <span id="now" aria-live="polite"></span></p><div class="row"><button class="go" id="bake">Bake the cake</button><button id="again" class="again" hidden></button><button id="friend" hidden>Invite another friend</button></div></div>
-<button id="sound" aria-pressed="false">Sound: off</button>
+<div class="now"><p><b>[[now]]</b> <span id="now" aria-live="polite"></span></p><div class="row"><button class="go" id="bake">[[bake]]</button><button id="again" class="again" hidden></button><button id="friend" hidden>[[friend]]</button></div></div>
+<button id="sound" aria-pressed="false">[[soundOff]]</button>
 </div>
-<p><sub>This is an invented example with a tiny desk. A real one is much bigger, and your questions and the robot's answers take up space on it too.</sub></p>
+<p><sub>[[note]]</sub></p>
 </section>

@@ -1,9 +1,11 @@
 // The desk game of lesson 8: mouse, finger, keyboard, less movement, every place for the food note, every friend.
 const { chromium } = require('playwright'),
-  { SITE, FOLDER, PICTURES } = require('./where');
+  { SITE, LANG, PLACE, LESSONS, leftovers, words } = require('./where');
+const t = words.desk;
 (async () => {
+  if (!LESSONS.includes('what-does-ai-remember')) return console.log('not in', LANG, 'yet');
   const b = await chromium.launch();
-  const U = SITE + 'lessons/what-does-ai-remember.html';
+  const U = SITE + PLACE + 'what-does-ai-remember.html';
   let n = 0,
     bad = 0;
   const ok = (m, c, i = '') => {
@@ -83,7 +85,7 @@ const { chromium } = require('playwright'),
       const rest = rand(ALL.slice(1));
       const seq = r == 8 ? [...CHAT, ...rand(CAKE)] : [...rest.slice(0, r), 'food', ...rest.slice(r)];
       const t0 = m + ' ' + seq.join() + ' ';
-      who.add((await p.textContent('#goal')).match(/note/) && (await p.textContent('#for')).match(/for (\w+)/)[1]);
+      who.add((await p.textContent('#goal')).match(/not[ea]/) && (await p.textContent('#for')).match(t.who)[1]);
       ok(t0 + 'eight', (await p.$$eval('#wall .note', a => a.length)) == 8);
       ok(t0 + 'goal seen', await p.isVisible('#goal'));
       ok(t0 + 'bake closed', await p.isDisabled('#bake'));
@@ -93,7 +95,7 @@ const { chromium } = require('playwright'),
         const n0 = await now(p);
         ok(
           t0 + 'count ' + i,
-          i == 0 ? /^Which note goes first/.test(n0) : n0.includes(left == 1 ? '1 note left' : left + ' notes left'),
+          i == 0 ? t.first.test(n0) : n0.includes(t.left(left)),
           n0,
         );
         const text = k => p.textContent(`[data-note=${k}]`);
@@ -110,26 +112,28 @@ const { chromium } = require('playwright'),
         if (!phone) ok(t0 + 'height', Math.abs((await p.evaluate(() => scene.offsetHeight)) - h) < 2);
         if (i >= 4) {
           ok(t0 + 'fell ' + i, (await where(p, seq[i - 4])) == 'floor');
-          ok(t0 + 'counter', (await p.textContent('#lost')).startsWith(`Forgotten: ${i - 3}.`));
+          ok(t0 + 'counter', (await p.textContent('#lost')).startsWith(`${t.forgotten}: ${i - 3}.`));
         }
       }
-      ok(t0 + 'can bake', (await p.isEnabled('#bake')) && /^Bake the cake/.test(await now(p)));
+      ok(t0 + 'can bake', (await p.isEnabled('#bake')) && t.bake.test(await now(p)));
       ok(t0 + 'focus', (await p.evaluate(() => document.activeElement.id)) == 'bake');
       let desk = seq.slice(4),
         fell = Object.fromEntries(seq.slice(0, 4).map((k, i) => [k, seq[i + 4]]));
       const check = async () => {
-        const t = await done(p);
+        const said = await done(p);
+        const left = await leftovers(p, '#game');
+        ok(t0 + 'in English', !left.length, left);
         const n = CAKE.filter(k => desk.includes(k)).length,
           safe = n == 4,
           eat = desk.includes('food');
-        ok(t0 + 'title', t.includes(safe ? 'Perfect cake!' : eat ? 'Almost!' : 'Not yet!'), t);
+        ok(t0 + 'title', said.includes(t.titles[safe ? 0 : eat ? 1 : 2]), said);
         ok(t0 + 'no X when won', !safe || !(await p.$('#report .no')));
         ok(t0 + 'tip', !!(await p.$('#report .tip')) == !safe);
         ok(
           t0 + 'order marks',
           (await p.$$eval('#order li', a => a.map(l => l.dataset.good))).join() == CAKE.map(k => desk.includes(k)).join(),
         );
-        ok(t0 + 'score', t.includes(`${n} of 4 things on the order are right`), t);
+        ok(t0 + 'score', said.includes(t.score(n)), said);
         const rows = await p.$$eval('#report li', a =>
           a.map(l => [
             l.querySelector('.mark').className.includes('yes'),
@@ -144,19 +148,19 @@ const { chromium } = require('playwright'),
           ok(
             t0 + 'row ' + k,
             rows[i][0] == on &&
-              rows[i][1] == (on ? 'Right:' : 'Wrong:') &&
+              rows[i][1] == t.marks[on ? 0 : 1] &&
               (on
-                ? /on the desk/.test(rows[i][2])
-                : rows[i][2].includes('“' + (await p.textContent(`[data-note=${fell[k]}]`)) + '” arrived')),
+                ? t.onDesk.test(rows[i][2])
+                : rows[i][2].includes(t.arrived('“' + (await p.textContent(`[data-note=${fell[k]}]`)) + '”'))),
             rows[i],
           );
         }
         for (const k of CHAT)
           ok(
             t0 + 'chat ' + k,
-            t
-              .split('You found out')[0]
-              .match(/right\.(.*?)(Right|Wrong):/)[1]
+            said
+              .split(t.found)[0]
+              .match(t.chat)[1]
               .includes(await p.textContent(`[data-note=${k}]`)) == desk.includes(k),
           );
         ok(t0 + 'friend button', (await p.isVisible('#friend')) == safe);
@@ -170,7 +174,7 @@ const { chromium } = require('playwright'),
         const s = await now(p);
         ok(
           t0 + 'what now',
-          safe ? /^You did it/.test(s) : /^Put (this|these)/.test(s) && (await p.$$eval('.note.help', a => a.length)) == 4 - n,
+          safe ? words.won.test(s) : t.back.test(s) && (await p.$$eval('.note.help', a => a.length)) == 4 - n,
           s,
         );
         return safe;
@@ -190,10 +194,10 @@ const { chromium } = require('playwright'),
         ok(t0 + 'saved', await check());
       }
       if (r == 8)
-        ok(t0 + 'perfect first', /4 of 4/.test(await p.textContent('#report')) && !seq.slice(4).some(k => CHAT.includes(k)));
+        ok(t0 + 'perfect first', (await p.textContent('#report')).includes(t.score(4)) && !seq.slice(4).some(k => CHAT.includes(k)));
       if (r % 2 == 0) {
         const a = await p.textContent('#goal');
-        ok(t0 + 'try again', (await p.isVisible('#again')) && (await p.textContent('#again')) == 'Try again');
+        ok(t0 + 'try again', (await p.isVisible('#again')) && (await p.textContent('#again')) == words.again);
         await tap(p, '#again');
         await go(p, 200);
         ok(
@@ -204,7 +208,7 @@ const { chromium } = require('playwright'),
             !(await p.isVisible('#again')),
         );
         for (const k of seq.slice(0, 5)) await tap(p, `[data-note=${k}]`);
-        ok(t0 + 'start over', (await p.isVisible('#again')) && (await p.textContent('#again')) == 'Start over');
+        ok(t0 + 'start over', (await p.isVisible('#again')) && (await p.textContent('#again')) == words.over);
         await wide(p, t0 + 'mid');
         await tap(p, '#again');
         await go(p, 200);
@@ -274,9 +278,9 @@ const { chromium } = require('playwright'),
     await p.evaluate(() => desk.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await drag('bike', await mid('#desk'));
     ok('floor to desk', (await where(p, 'bike')).startsWith('desk'));
-    ok('sound off', (await p.textContent('#sound')) == 'Sound: off');
+    ok('sound off', (await p.textContent('#sound')) == words.sound[0]);
     await p.click('#sound');
-    ok('sound on', (await p.textContent('#sound')) == 'Sound: on');
+    ok('sound on', (await p.textContent('#sound')) == words.sound[1]);
     await tap(p, '#bake');
     await done(p);
     await p.click('#sound');
