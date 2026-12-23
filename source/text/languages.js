@@ -35,4 +35,15 @@ const older = titles =>
       .filter(([, from, now]) => from !== now)
       .map(([slug, , now]) => `the English text of ${slug} changed after its "${l}" version. Review source/text/${l}/, and then write from: '${now}'`),
   );
-module.exports = { LANGS, setLang, tr, steps, folder, older };
+// For a piece of a drawing with words in it that is made once, when the file loads: one copy for each language.
+const perLang = make => {
+  const copies = Object.fromEntries(
+    ['en', ...Object.keys(LANGS)].map(l => {
+      setLang(l);
+      return [l, make()];
+    }),
+  );
+  setLang('en');
+  return () => copies[lang];
+};
+module.exports = { LANGS, setLang, tr, steps, folder, older, perLang };

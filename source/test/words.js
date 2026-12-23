@@ -99,6 +99,7 @@ module.exports = {
     },
     rag: { right: /este año|Reglas de la biblioteca|Tu tarjeta|^El mercado|Caballos en/, sure: /¡Estoy seguro!/ },
     tools: { mission: n => `Misión ${n} de 3`, stuck: /está atascado/, bought: /Compró/, emma: /le llegó a Emma/, saidEmma: /dijiste Emma/, saidYes: /Dijiste que sí/ },
+    agent: { job: '1. La tarea: ', empty: /^El punto 1 está vacío/, copied: /^(Copiado|El mensaje está seleccionado)/ },
     letters: {
       has: [/sábado/i, /a las 10|, 10/, /agua/],
       trouble: n => (n > 1 ? n + ' cartas le causaron' : 'Una carta le causó'),

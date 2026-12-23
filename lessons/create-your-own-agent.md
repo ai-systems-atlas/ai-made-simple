@@ -1,3 +1,5 @@
+English | [Español](../es/lessons/create-your-own-agent.md)
+
 # Create your own agent
 
 You explain the job in plain words. Claude or Codex writes the code.

@@ -37,6 +37,9 @@ const drawings = {
   games: require('./drawings/games'),
 };
 
+// Drawings with their own number that belong to a lesson.
+const ALSO = { 'create-your-own-agent': ['rule-or-lock'] };
+
 const { I, writePages } = require('./text/pages');
 writePages();
 const make = (name, draw) => {
@@ -48,7 +51,7 @@ for (const [name, draw] of Object.entries(drawings)) make(name, draw);
 // The same drawings, with the same crayon lines and other words.
 for (const [lang, { text }] of Object.entries(LANGS)) {
   setLang(lang);
-  for (const slug of Object.keys(text)) if (drawings[slug]) make(slug, drawings[slug]);
+  for (const slug of Object.keys(text)) for (const name of [slug, ...(ALSO[slug] ?? [])]) if (drawings[name]) make(name, drawings[name]);
 }
 setLang('en');
 for (const w of older(Object.fromEntries(I))) console.warn(`Warning: ${w}`);
