@@ -50,6 +50,8 @@ stops('a game uses a name that the player already has', /two things are called "
 stops('a shared drawing of a game is missing', /robot-actor\.svg/, c => c.remove('site/games/robot-actor.svg'));
 stops('the index has a lesson that does not exist', /lessons\/nope\.md" does not exist/, c => c.change('README.md', 'lessons/what-is-rag.md', 'lessons/nope.md'));
 stops('the index forgets a lesson', /does not have lessons\/what-is-rag\.md/, c => c.change('README.md', '**[What is RAG?](lessons/what-is-rag.md)**', '**What is RAG?**'));
+stops('a lesson has no Spanish version', /es\/lessons\/what-is-rag\.md is missing/, c => c.remove('es/lessons/what-is-rag.md'));
+stops('the Spanish index forgets a lesson', /es\/README\.md: the list does not have lessons\/what-is-rag\.md/, c => c.change('es/README.md', '**[¿Qué es RAG?](lessons/what-is-rag.md)**', '**¿Qué es RAG?**'));
 stops('a file is missing in the finished site', /path-light\.svg" does not exist/, c => c.remove('_site/assets/path-light.svg'), 'check.js');
 stops('a finished page uses a file outside _site', /is outside _site/, c => c.change('_site/index.html', 'assets/path-light.svg', '../assets/path-light.svg'), 'check.js');
 

@@ -60,4 +60,4 @@ Sonar seguro y tener razón son dos cosas distintas.
 
 ---
 
-[← ¿Qué hace un transformer?](what-does-a-transformer-do.md) · [Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Qué recuerda la IA? →](what-does-ai-remember.md)
+[← ¿Qué hace un transformer?](what-does-a-transformer-do.md) · [Todas las preguntas](../README.md#el-camino) · [¿Qué recuerda la IA? →](what-does-ai-remember.md)

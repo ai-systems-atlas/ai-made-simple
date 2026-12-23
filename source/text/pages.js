@@ -25,117 +25,70 @@ const I = [
   ['create-your-own-agent', 'Create your own agent', 'You explain the job, AI writes the code'],
 ];
 const L = require('./lessons.js').text;
-const { LANGS } = require('./languages');
+const { LANGS, HOME } = require('./languages');
 // The words that every lesson has.
 const WORDS = {
   en: { name: 'English', story: 'The same story, one step at a time:', happening: 'What is happening?', remember: 'Remember one thing' },
   es: { name: 'Español', story: 'La misma historia, paso a paso:', happening: '¿Qué está pasando?', remember: 'Recuerda una cosa' },
 };
-// "English | Español", only in the lessons that exist in more than one language.
-const languages = (slug, here) => {
-  const all = ['en', ...Object.keys(LANGS).filter(l => LANGS[l].text[slug])];
-  if (all.length < 2) return '';
-  const up = here === 'en' ? '../' : '../../';
-  return `${all.map(l => (l === here ? WORDS[l].name : `[${WORDS[l].name}](${up}${l === 'en' ? '' : `${l}/`}lessons/${slug}.md)`)).join(' | ')}\n\n`;
+// "English | Español", in every page. `file` is its place inside the folder of each language.
+const languages = (file, here) => {
+  const up = '../'.repeat(file.split('/').length - (here === 'en' ? 1 : 0));
+  return `${['en', ...Object.keys(LANGS)].map(l => (l === here ? WORDS[l].name : `[${WORDS[l].name}](${up}${l === 'en' ? '' : `${l}/`}${file})`)).join(' | ')}\n\n`;
 };
 const page = (lang, slug, title, l, links) => {
   const w = WORDS[lang],
     b = lang === 'en' ? '../assets/' : `../../assets/${lang}/`;
-  return `${languages(slug, lang)}# ${title}\n\n${l.answer}\n\n${P(b, l.img || slug, l.alt)}\n\n${l.strip ? `${w.story}\n\n${PS(b, (l.img || slug) + '-steps', l.strip)}\n\n` : ''}## ${w.happening}\n\n${l.explain}\n\n${l.body.trim().replace(/\{\{(\S+) \| (.+?)\}\}/g, (_, n, a) => P(b, n, a))}\n\n## ${w.remember}\n\n${l.one}\n\n${l.src ? `<sub>${l.src}</sub>\n\n` : ''}---\n\n${links}\n`;
+  return `${languages(`lessons/${slug}.md`, lang)}# ${title}\n\n${l.answer}\n\n${P(b, l.img || slug, l.alt)}\n\n${l.strip ? `${w.story}\n\n${PS(b, (l.img || slug) + '-steps', l.strip)}\n\n` : ''}## ${w.happening}\n\n${l.explain}\n\n${l.body.trim().replace(/\{\{(\S+) \| (.+?)\}\}/g, (_, n, a) => P(b, n, a))}\n\n## ${w.remember}\n\n${l.one}\n\n${l.src ? `<sub>${l.src}</sub>\n\n` : ''}---\n\n${links}\n`;
 };
 const ready = i => !!L[I[i][0]];
-const next = i => {
-  const a = i ? I[i - 1] : 0,
-    b = I[i + 1];
-  return [
-    a && ready(i - 1) ? `[← ${a[1]}](${a[0]}.md)` : '',
-    '[All questions](../README.md#the-path)',
-    b && ready(i + 1) ? `[${b[1]} →](${b[0]}.md)` : '',
-  ]
+const titleIn = (lang, slug) => (lang === 'en' ? I.find(([s]) => s === slug)[1] : LANGS[lang].text[slug].title);
+const next = (lang, i) => {
+  const [a, b] = [I[i - 1], I[i + 1]].map(x => x && [x[0], titleIn(lang, x[0])]);
+  return [a && `[← ${a[1]}](${a[0]}.md)`, `[${HOME[lang].all}](../README.md#${HOME[lang].path})`, b && `[${b[1]} →](${b[0]}.md)`]
     .filter(Boolean)
     .join(' · ');
 };
-// In another language, only the lessons that are already there. The home page is still in English.
-const nextIn = (lang, i) => {
-  const t = LANGS[lang].text,
-    [a, b] = [I[i - 1], I[i + 1]].map(x => x && t[x[0]] && [x[0], t[x[0]].title]);
-  return [a && `[← ${a[1]}](${a[0]}.md)`, { es: '[Todas las preguntas (en inglés)](../../README.md#the-path)' }[lang], b && `[${b[1]} →](${b[0]}.md)`]
-    .filter(Boolean)
-    .join(' · ');
+// The home page: a welcome, then the questions in four stages.
+const STAGES = [
+  [0, 2],
+  [2, 6],
+  [6, 8],
+  [8, 12],
+];
+const welcome = lang => {
+  const h = HOME[lang],
+    b = lang === 'en' ? 'assets/' : `../assets/${lang}/`,
+    link = (slug, text) => `[${text || titleIn(lang, slug)}](lessons/${slug}.md)`,
+    caption = i => (lang === 'en' ? I[i][2] : h.captions[I[i][0]]);
+  const list = STAGES.map(
+    ([from, to], s) =>
+      `### ${h.stages[s]}\n\n${I.slice(from, to)
+        .map(([slug], j) => `${from + j + 1}. **${link(slug)}** ${caption(from + j)}.`)
+        .join('\n')}`,
+  );
+  list.push(`★ **${link(I[12][0])}.** ${caption(12)}.`);
+  return (
+    languages('README.md', lang) +
+    h.page({
+      cover: P(b, 'cover', h.cover),
+      map: P(b, 'path', h.map),
+      link,
+      list: list.join('\n\n'),
+      issues: `${lang === 'en' ? '' : '../'}../../issues`,
+    })
+  );
 };
 function writePages() {
   for (const [i, [slug, title]] of I.entries()) {
     const l = L[slug];
     if (!l) continue;
-    write(path.join(LESSONS, `${slug}.md`), page('en', slug, title, l, next(i)));
+    write(path.join(LESSONS, `${slug}.md`), page('en', slug, title, l, next('en', i)));
     for (const lang in LANGS) {
       const o = LANGS[lang].text[slug];
-      if (o) write(path.join(ROOT, lang, 'lessons', `${slug}.md`), page(lang, slug, o.title, o, nextIn(lang, i)));
+      if (o) write(path.join(ROOT, lang, 'lessons', `${slug}.md`), page(lang, slug, o.title, o, next(lang, i)));
     }
   }
-  // README: a welcome, then the questions in four stages
-  const G = [
-    ['How AI learns', 0, 2],
-    ['How AI uses words', 2, 6],
-    ['What AI gets wrong', 6, 8],
-    ['AI that helps you', 8, 12],
-  ];
-  const link = (i, t) => `[${t || I[i][1]}](lessons/${I[i][0]}.md)`;
-  write(
-    path.join(ROOT, 'README.md'),
-    `<h1 align="center">
-${P('assets/', 'cover', 'AI Made Simple. Complex concepts. Simple explanations.')}
-</h1>
-
-AI is often explained with difficult words. Here, each idea is explained with something you already know: a cat photo, a toy brick, a messy desk.
-
-**Is it for you?** Yes, if you are curious. You may work in technology and want a simpler explanation, or you may be starting from zero. You don't need math or programming.
-
-**At the end, you will be able to:**
-
-- explain in your own words how AI works
-- notice when its answer needs a second look
-- create your own agent, a helper that does a task for you
-
-## The path
-
-${P('assets/', 'path', 'A dotted path with twelve small drawings and a robot at the end, one for each question in the list below.')}
-
-The robot starts from zero, like you. In each lesson it picks up something new, and at the end it is ready to work for you.
-
-**Where to start?**
-
-- **New to AI?** Start with question 1 and follow the path.
-- **Do you use ChatGPT or Claude?** Read ${link(3)} and ${link(6)}
-- **Do you want your own agent?** Read ${link(9)} and then ${link(12, 'create one')}.
-
-${G.map(
-  ([t, a, b]) =>
-    `### ${t}\n\n${I.slice(a, b)
-      .map(([, , e], j) => `${a + j + 1}. **${link(a + j)}** ${e}.`)
-      .join('\n')}`,
-).join('\n\n')}
-
-★ **${link(12)}.** ${I[12][2]}.
-
-## What is in a lesson?
-
-1. **A drawing** that moves, and a comic with the same story, to read at your own pace.
-2. **What is happening?** The same idea in a few words.
-3. **Your turn.** A question for you, with the answer explained.
-4. **Where it stops working.** Comparisons help, but they are not perfect. We say where they fail.
-5. **One thing to remember.**
-
-## Did something confuse you?
-
-Then we can explain it better. [Tell us](../../issues) which part was not clear, or which question you would like to see here.
-
-## Can you use it?
-
-Yes. Share and change the lessons and the drawings, and say that they come from AI Made Simple ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The code is free to use too, with the [MIT license](https://opensource.org/license/mit).
-
-<sub>Part of AI Systems Atlas.</sub>
-`,
-  );
+  for (const lang of ['en', ...Object.keys(LANGS)]) write(path.join(ROOT, lang === 'en' ? '' : lang, 'README.md'), welcome(lang));
 }
 module.exports = { I, ready, writePages };

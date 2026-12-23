@@ -37,8 +37,8 @@ const drawings = {
   games: require('./drawings/games'),
 };
 
-// Drawings with their own number that belong to a lesson.
-const ALSO = { 'create-your-own-agent': ['rule-or-lock'], 'how-does-ai-write': ['cover'] };
+// The drawings of the home page, and the ones of a lesson that have their own number.
+const ALSO = ['cover', 'path', 'rule-or-lock'];
 
 const { I, writePages } = require('./text/pages');
 writePages();
@@ -51,8 +51,8 @@ for (const [name, draw] of Object.entries(drawings)) make(name, draw);
 // The same drawings, with the same crayon lines and other words.
 for (const [lang, { text }] of Object.entries(LANGS)) {
   setLang(lang);
-  for (const slug of Object.keys(text)) for (const name of [slug, ...(ALSO[slug] ?? [])]) if (drawings[name]) make(name, drawings[name]);
+  for (const name of [...Object.keys(text), ...ALSO]) if (drawings[name]) make(name, drawings[name]);
 }
 setLang('en');
-for (const w of older(Object.fromEntries(I))) console.warn(`Warning: ${w}`);
+for (const w of older(Object.fromEntries(I), I.map(([, , caption]) => caption))) console.warn(`Warning: ${w}`);
 console.log(`${count.changed} files written, ${count.same} already up to date`);

@@ -61,4 +61,4 @@ Un transformer entiende cada palabra mirando las palabras que la rodean.
 
 ---
 
-[← ¿Qué es un embedding?](what-is-an-embedding.md) · [Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Por qué la IA inventa cosas? →](why-does-ai-make-things-up.md)
+[← ¿Qué es un embedding?](what-is-an-embedding.md) · [Todas las preguntas](../README.md#el-camino) · [¿Por qué la IA inventa cosas? →](why-does-ai-make-things-up.md)

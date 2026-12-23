@@ -65,4 +65,4 @@ Un embedding convierte una palabra en números, y las palabras parecidas reciben
 
 ---
 
-[← ¿Cómo escribe la IA?](how-does-ai-write.md) · [Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Qué hace un transformer? →](what-does-a-transformer-do.md)
+[← ¿Cómo escribe la IA?](how-does-ai-write.md) · [Todas las preguntas](../README.md#el-camino) · [¿Qué hace un transformer? →](what-does-a-transformer-do.md)

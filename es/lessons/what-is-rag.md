@@ -56,4 +56,4 @@ RAG significa: primero encuentra la página, y luego responde con ella.
 
 ---
 
-[← ¿Qué recuerda la IA?](what-does-ai-remember.md) · [Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Qué es un agente? →](what-is-an-agent.md)
+[← ¿Qué recuerda la IA?](what-does-ai-remember.md) · [Todas las preguntas](../README.md#el-camino) · [¿Qué es un agente? →](what-is-an-agent.md)

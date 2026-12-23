@@ -58,4 +58,4 @@ Un agente piensa, usa una herramienta, mira el resultado y repite.
 
 ---
 
-[← ¿Qué es RAG?](what-is-rag.md) · [Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Cómo trabajan juntos muchos agentes? →](how-do-many-agents-work-together.md)
+[← ¿Qué es RAG?](what-is-rag.md) · [Todas las preguntas](../README.md#el-camino) · [¿Cómo trabajan juntos muchos agentes? →](how-do-many-agents-work-together.md)

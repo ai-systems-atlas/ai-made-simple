@@ -1,3 +1,5 @@
+English | [Español](es/README.md)
+
 <h1 align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/cover-dark.svg">

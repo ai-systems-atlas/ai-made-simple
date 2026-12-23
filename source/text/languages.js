@@ -6,6 +6,8 @@ const LANGS = {
   es: { text: require('./es/lessons').text, steps: require('./es/screen-reader'), drawings: require('./es/drawings') },
 };
 
+const HOME = { en: require('./home'), es: require('./es/home') };
+
 let lang = 'en';
 const setLang = l => {
   lang = l;
@@ -30,17 +32,15 @@ const tr = t => {
 const steps = file => (lang === 'en' ? english : LANGS[lang]).steps[file];
 const folder = () => (lang === 'en' ? '' : lang);
 
-const fingerprint = (title, slug) =>
-  crypto
-    .createHash('sha256')
-    .update(JSON.stringify([title, english.text[slug], english.steps[slug]]))
-    .digest('hex')
-    .slice(0, 12);
+const hash = parts => crypto.createHash('sha256').update(JSON.stringify(parts)).digest('hex').slice(0, 12);
+const fingerprint = (title, slug) => hash([title, english.text[slug], english.steps[slug]]);
 // Warnings, not errors: an older translation is still useful.
-const older = titles =>
+const older = (titles, captions) =>
   Object.entries(LANGS).flatMap(([l, { text }]) =>
-    Object.entries(text)
-      .map(([slug, t]) => [slug, t.from, fingerprint(titles[slug], slug)])
+    [
+      ...Object.entries(text).map(([slug, t]) => [slug, t.from, fingerprint(titles[slug], slug)]),
+      ['the home page', HOME[l].from, hash([HOME.en, String(HOME.en.page), captions])],
+    ]
       .filter(([, from, now]) => from !== now)
       .map(([slug, , now]) => `the English text of ${slug} changed after its "${l}" version. Review source/text/${l}/, and then write from: '${now}'`),
   );
@@ -55,4 +55,4 @@ const perLang = make => {
   setLang('en');
   return () => copies[lang];
 };
-module.exports = { LANGS, setLang, tr, steps, folder, older, perLang, own, byLang };
+module.exports = { LANGS, HOME, setLang, tr, steps, folder, older, perLang, own, byLang };

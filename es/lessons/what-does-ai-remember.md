@@ -55,4 +55,4 @@ Si es importante, asegúrate de que esté en el escritorio.
 
 ---
 
-[← ¿Por qué la IA inventa cosas?](why-does-ai-make-things-up.md) · [Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Qué es RAG? →](what-is-rag.md)
+[← ¿Por qué la IA inventa cosas?](why-does-ai-make-things-up.md) · [Todas las preguntas](../README.md#el-camino) · [¿Qué es RAG? →](what-is-rag.md)

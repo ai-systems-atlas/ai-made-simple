@@ -377,4 +377,7 @@ module.exports = {
   "Nobody has walked on Mars. The robot continues the sentence anyway and writes the name John Glenn, which sounds right but is false.": "Nadie ha caminado en Marte. El robot continúa la oración de todos modos y escribe el nombre John Glenn, que suena bien pero es falso.",
   "Nobody has walked on Mars, but the robot finishes the sentence with John Glenn. It is false.": "Nadie ha caminado en Marte, pero el robot completa la oración con John Glenn. Es falso.",
   "A: Octopuses have three hearts. B: You can see the Great Wall of China from the Moon. C: Bees can see colors that you cannot.": "A: Los pulpos tienen tres corazones. B: La Gran Muralla China se ve desde la Luna. C: Las abejas ven colores que tú no puedes ver.",
+
+  // The path of the home page
+  "A dotted path with twelve small drawings and a robot at the end.": "Un camino de puntos con doce dibujos pequeños y un robot al final.",
 };

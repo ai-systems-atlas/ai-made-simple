@@ -12,6 +12,8 @@ function exists(file) {
   return file === dir || (fs.existsSync(dir) && fs.readdirSync(dir).includes(path.basename(file)));
 }
 const list = (dir, end) => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith(end)) : [];
+// Each language has the same pages, in its own folder. English is in the main one.
+const PLACES = ['', 'es/'];
 const isLocal = link => !/^(https?:|mailto:|data:)/.test(link);
 const inside = (dir, file) => !path.relative(dir, file).startsWith('..');
 
@@ -19,17 +21,21 @@ const inside = (dir, file) => !path.relative(dir, file).startsWith('..');
 export function checkSource(root) {
   const problems = [];
   const lessons = list(path.join(root, 'lessons'), '.md').map(f => f.slice(0, -3));
-  const pages = ['README.md', ...lessons.map(l => `lessons/${l}.md`), ...list(path.join(root, 'es', 'lessons'), '.md').map(f => `es/lessons/${f}`)];
+  const pages = PLACES.flatMap(place => [`${place}README.md`, ...lessons.map(l => `${place}lessons/${l}.md`)]);
+  for (const page of pages) if (!exists(path.join(root, page))) problems.push(`${page} is missing`);
+  if (problems.length) return problems;
   const text = Object.fromEntries(pages.map(p => [p, fs.readFileSync(path.join(root, p), 'utf8')]));
   const headings = page => [...text[page].matchAll(/^#+ (.+)$/gm)].map(m => slug(m[1]));
 
-  const listed = [...text['README.md'].matchAll(/\*\*\[.*?\]\(lessons\/([^)#]+)\.md\)/g)].map(m => m[1]);
-  for (const l of lessons) if (!listed.includes(l)) problems.push(`README.md: the list does not have lessons/${l}.md`);
+  for (const place of PLACES) {
+    const listed = [...text[`${place}README.md`].matchAll(/\*\*\[.*?\]\(lessons\/([^)#]+)\.md\)/g)].map(m => m[1]);
+    for (const l of lessons) if (!listed.includes(l)) problems.push(`${place}README.md: the list does not have lessons/${l}.md`);
+  }
 
   for (const page of pages) {
     const links = [...text[page].matchAll(/\]\(([^)\s]+)\)/g), ...text[page].matchAll(/(?:src|srcset|href)="([^"]*)"/g)].map(m => m[1]);
     for (const link of new Set(links)) {
-      if (!isLocal(link) || link === '../../issues') continue;
+      if (!isLocal(link) || link === `${'../'.repeat(page.split('/').length + 1)}issues`) continue;
       const [to, anchor] = link.split('#');
       const file = to ? path.join(root, path.dirname(page), to) : path.join(root, page);
       if (!inside(root, file) || !exists(file)) { problems.push(`${page}: "${link}" does not exist`); continue; }
@@ -53,7 +59,7 @@ export function checkSource(root) {
 // The finished pages. Everything they use must be inside the folder, so it can be moved or published alone.
 export function checkSite(out) {
   const problems = [];
-  const pages = ['index.html', ...list(path.join(out, 'lessons'), '.html').map(f => `lessons/${f}`), ...list(path.join(out, 'es', 'lessons'), '.html').map(f => `es/lessons/${f}`)].filter(p => {
+  const pages = PLACES.flatMap(place => [`${place}index.html`, ...list(path.join(out, place, 'lessons'), '.html').map(f => `${place}lessons/${f}`)]).filter(p => {
     if (exists(path.join(out, p))) return true;
     problems.push(`_site/${p} is missing`);
   });

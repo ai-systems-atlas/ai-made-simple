@@ -3,6 +3,7 @@ const rough = require('roughjs'),
   ot = require('opentype.js'),
   fs = require('fs');
 const fontFile = n => fs.readFileSync(require.resolve(`@fontsource/${n}/files/${n}-latin-400-normal.woff`));
+const { perLang, byLang } = require('../text/languages');
 const gen = rough.generator();
 const rnd = n => n.replace(/-?\d+\.\d+/g, m => String(+(+m).toFixed(1)));
 let seed = 7;
@@ -155,7 +156,12 @@ const cat = (x, y, z, c = 'red') =>
 const card = (x, y, w, t, c) =>
   s(rr(x, y, w, 26, 5), c, { gap: 5, fw: 2 }) +
   `<g style="paint-order:stroke" stroke="var(--sheet)" stroke-width="5">${T(x + w / 2, y + 19, t, 17)}</g>`;
-const icons = [
+// The words of the small drawings, and in the sixth one the place and the width of each card.
+const ICON_WORDS = {
+  en: { bricks: ['jelly', 'fish'], word: 'jellyfish', map: ['cat', 'dog', 'car'], cards: [[4, 46, 'cat'], [54, 30, 'is'], [88, 48, 'sleepy']], sum: '2 + 2 = 5!' },
+  es: { bricks: ['med', 'usa'], word: 'medusa', map: ['gato', 'perro', 'auto'], cards: [[2, 42, 'gato'], [47, 40, 'está'], [90, 48, 'feliz']], sum: '¡2 + 2 = 5!' },
+};
+const drawIcons = w => [
   g(
     'sway',
     `<g transform="rotate(-9 50 60)">${s(rr(10, 20, 66, 78, 3), '')}${s(rr(17, 27, 52, 50, 2), 'blue', { gap: 5, fw: 2 })}${cat(43, 55, 0.72)}</g>`,
@@ -169,8 +175,8 @@ const icons = [
     [24, 62, 100].map(y => s(el(70, y, 13), 'yellow', { gap: 3.4 })).join('') +
     g('pop', s(el(114, 62, 16), 'red', { gap: 3.4 })),
   [
-    ['red', 6, 64, 64, 'jelly'],
-    ['blue', 72, 64, 58, 'fish'],
+    ['red', 6, 64, 64, w.bricks[0]],
+    ['blue', 72, 64, 58, w.bricks[1]],
   ]
     .map(([c, x, y, w, t], i) =>
       g(
@@ -183,7 +189,7 @@ const icons = [
       ),
     )
     .join('') +
-    T(70, 34, 'jellyfish', 22) +
+    T(70, 34, w.word, 22) +
     L('M70 40V50', { w: 2 }),
   s(rr(10, 30, 104, 72, 4), '') +
     L('M22 52H92M22 68H80', { w: 2.2 }) +
@@ -193,15 +199,13 @@ const icons = [
     L('M48 16V96M90 26V106', { w: 1.8 }) +
     g('pop', s(el(40, 56, 9), 'red', { gap: 3 }) + s(el(62, 68, 9), 'red', { gap: 3 })) +
     s(el(112, 40, 9), 'blue', { gap: 3 }) +
-    `<g style="paint-order:stroke" stroke="var(--sheet)" stroke-width="5">${T(34, 42, 'cat', 17)}${T(68, 92, 'dog', 17)}${T(108, 66, 'car', 17)}</g>`,
+    `<g style="paint-order:stroke" stroke="var(--sheet)" stroke-width="5">${T(34, 42, w.map[0], 17)}${T(68, 92, w.map[1], 17)}${T(108, 66, w.map[2], 17)}</g>`,
   L('M28 72C32 26 60 22 68 68M28 72C40 -6 104 -2 112 68', { w: 2.6, ink: 'red' }) +
-    card(4, 74, 46, 'cat', 'yellow') +
-    card(54, 74, 30, 'is', '') +
-    card(88, 74, 48, 'sleepy', 'yellow') +
+    w.cards.map(([x, width, t], i) => card(x, 74, width, t, i == 1 ? '' : 'yellow')).join('') +
     L('M62 60L68 70L74 60M105 60L112 70L118 59', { w: 2.4, ink: 'red' }),
   s('M14 18H126Q132 18 132 26V74Q132 82 124 82H66L46 104L48 82H16Q8 82 8 74V26Q8 18 14 18Z', 'yellow', { gap: 7 }) +
     `<rect x="22" y="34" width="94" height="32" rx="8" fill="var(--sheet)"/>` +
-    T(69, 58, '2 + 2 = 5!', 23),
+    T(69, 58, w.sum, 23),
   s('M8 60H112V70H8Z', 'red', { gap: 3.4 }) +
     L('M18 70V106M102 70V106', { w: 4 }) +
     s(rr(16, 42, 34, 18, 2), 'blue', { gap: 4 }) +
@@ -228,6 +232,12 @@ const icons = [
       .join('') +
     g('pop', s(star(108, 92, 20), 'yellow', { gap: 3 })),
 ];
+// Every language has the same crayon lines, so each copy starts from the same number.
+const start = seed;
+const icons = perLang(() => {
+  seed = start;
+  return drawIcons(byLang(ICON_WORDS));
+});
 const font = ot.parse(new Uint8Array(fontFile('chewy')).buffer);
 function letters(words, size) {
   return words
@@ -237,4 +247,4 @@ function letters(words, size) {
     )
     .join('');
 }
-module.exports = { setSeed, fontFile, iconRaw: icons, cat, book, pencil, at, g, s, L, rr, el, star, letters, robotG: robot };
+module.exports = { setSeed, fontFile, icons, cat, book, pencil, at, g, s, L, rr, el, star, letters, robotG: robot };

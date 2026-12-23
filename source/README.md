@@ -14,7 +14,7 @@ npm ci --prefix site
 ## Generate, check and test
 
 ```sh
-npm run generate --prefix source   # text and drawings: README.md, lessons/, assets/, site/games/*.svg
+npm run generate --prefix source   # text and drawings: README.md, lessons/, es/, assets/, site/games/*.svg
 npm run build --prefix site        # the web pages, in _site/. It stops if a link or a drawing is missing
 npm test --prefix site             # breaks copies of the site on purpose, to see that the check notices
 npm start --prefix site            # opens the site at http://127.0.0.1:4173, only for this computer. Ctrl+C stops it
@@ -46,10 +46,11 @@ The words that the tests look for are in `source/test/words.js`, one table for e
 | To change | Edit |
 |---|---|
 | The text of a lesson | [text/lessons.js](text/lessons.js) |
-| The home page, the order of the lessons, the links | [text/pages.js](text/pages.js) |
+| The text of the home page | [text/home.js](text/home.js) |
+| The order of the lessons, the links | [text/pages.js](text/pages.js) |
 | What a screen reader says at each step | [text/screen-reader.js](text/screen-reader.js) |
-| A lesson in Spanish: its text, and the words of its drawings | [text/es/](text/es/). `generate` warns if the English text changed later |
-| The words of a game in each language | `site/games/<lesson>/words.js`. Only lesson 1 has it so far |
+| The Spanish version: the home page, the lessons and the words of the drawings | [text/es/](text/es/). `generate` warns if the English text changed later |
+| The words of a game in each language | `site/games/<lesson>/words.js` |
 | The drawings of a lesson | `drawings/lessons-1.js` to `lessons-5.js` |
 | The cover, the path of the home page | [drawings/cover.js](drawings/cover.js), [drawings/path.js](drawings/path.js) |
 | The drawings of the games | [drawings/games.js](drawings/games.js) |

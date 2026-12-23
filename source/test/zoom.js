@@ -17,7 +17,7 @@ const { chromium } = require('playwright'),
     }
   };
   for (const f of [
-    ...(LANG == 'en' ? ['index.html'] : []),
+    PLACE.replace('lessons/', 'index.html'),
     ...LESSONS.map(l => `${PLACE}${l}.html`),
   ]) {
     await p.goto(R + f);

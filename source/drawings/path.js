@@ -1,6 +1,6 @@
 // The path of the home page: a finished lesson is in color, the others would be a pale outline.
 const { ready } = require('../text/pages');
-const { at, T, L, save, iconRaw, robotG, C } = require('./scene');
+const { at, T, L, save, icons, robotG, C } = require('./scene');
 module.exports = () => {
   const pale = x =>
     x.replace(/var\(--(red|blue|yellow|green|hot)\)/g, 'var(--pale)').replace(/var\(--(ink|pupil)\)/g, 'var(--faint)');
@@ -14,7 +14,7 @@ module.exports = () => {
   for (let i = 0; i < 12; i++) {
     const [x, y] = pos(i),
       z = 1.42;
-    let o = at(x - 70 * z, y - 57 * z, z, iconRaw[i]) + T(x - ((i % 4 == 0 && 0) || 0), y + 118, i + 1, 44, { f: C, a: 0.5 });
+    let o = at(x - 70 * z, y - 57 * z, z, icons()[i]) + T(x - ((i % 4 == 0 && 0) || 0), y + 118, i + 1, 44, { f: C, a: 0.5 });
     b += ready(i) ? o : pale(o);
     const [u, v] = i < 11 ? pos(i + 1) : [0, 0];
     if (i < 11)

@@ -5,7 +5,7 @@ const { chromium } = require('playwright'),
 (async () => {
   const b = await chromium.launch();
   const R = SITE;
-  const pages = [...(LANG == 'en' ? ['index.html'] : []), ...LESSONS.map(l => `${PLACE}${l}.html`)];
+  const pages = [PLACE.replace('lessons/', 'index.html'), ...LESSONS.map(l => `${PLACE}${l}.html`)];
   let bad = 0,
     n = 0;
   const ok = (m, c) => {
@@ -52,11 +52,11 @@ const { chromium } = require('playwright'),
               })
               .map(e => e.textContent),
           );
-        const wide = [...(await cut()), ...(f == 'index.html' ? [] : (await p.click('#play'), await cut()))];
+        const wide = [...(await cut()), ...(f.endsWith('index.html') ? [] : (await p.click('#play'), await cut()))];
         ok(cur + ' buttons ' + wide, !wide.length);
         const l = await leftovers(p);
         ok(cur + ' in English ' + l.join(' / '), !l.length);
-        if (f != 'index.html') {
+        if (!f.endsWith('index.html')) {
           const on = () =>
             p.evaluate(() => [...document.querySelectorAll('.f')].filter(f => +getComputedStyle(f).opacity).length);
           const c = await p.textContent('#count'),

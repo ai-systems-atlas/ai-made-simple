@@ -59,4 +59,4 @@ La IA no lee palabras ni letras. Lee pedazos con número, llamados tokens.
 
 ---
 
-[← ¿Qué es una red neuronal?](what-is-a-neural-network.md) · [Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Cómo escribe la IA? →](how-does-ai-write.md)
+[← ¿Qué es una red neuronal?](what-is-a-neural-network.md) · [Todas las preguntas](../README.md#el-camino) · [¿Cómo escribe la IA? →](how-does-ai-write.md)

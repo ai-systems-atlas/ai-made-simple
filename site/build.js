@@ -20,8 +20,8 @@ const PLACES = { en: '', es: 'es/' };
 const LESSONS = Object.fromEntries(Object.entries(PLACES).map(([lang, place]) => [lang, slugs(path.join(root, place, 'lessons'))]));
 // The words of the page that are not in the Markdown. The scripts have their own.
 const WORDS = {
-  en: { back: 'Back', pause: 'Pause', next: 'Next', speed: 'Speed', slow: 'Slow', normal: 'Normal', keys: 'You can also use the ← and → keys.', now: 'Now', soundOff: 'Sound: off' },
-  es: { back: 'Atrás', pause: 'Pausa', next: 'Siguiente', speed: 'Velocidad', slow: 'Lento', normal: 'Normal', keys: 'También puedes usar las teclas ← y →.', now: 'Ahora', soundOff: 'Sonido: no' },
+  en: { about: 'Complex concepts. Simple explanations.', back: 'Back', pause: 'Pause', next: 'Next', speed: 'Speed', slow: 'Slow', normal: 'Normal', keys: 'You can also use the ← and → keys.', now: 'Now', soundOff: 'Sound: off' },
+  es: { about: 'Conceptos complejos. Explicaciones simples.', back: 'Atrás', pause: 'Pausa', next: 'Siguiente', speed: 'Velocidad', slow: 'Lento', normal: 'Normal', keys: 'También puedes usar las teclas ← y →.', now: 'Ahora', soundOff: 'Sonido: no' },
 };
 const copy = (from, to) => fs.cpSync(from, path.join(out, to), { recursive: true });
 
@@ -63,7 +63,7 @@ const sections = html => `<section id="top">${html.replace(/<h2>(.*?)<\/h2>/g, (
 function write(file, { title, about, html, scripts = [], kind, lang = 'en' }) {
   const up = '../'.repeat(file.split('/').length - 1);
   html = html.replace(/href="([^"]+)"/g, (_, href) => {
-    if (href === '../../issues') href = `${REPO}/issues`;
+    if (/^(\.\.\/)+issues$/.test(href)) href = `${REPO}/issues`;
     // The data folder is not part of the site: link to it on GitHub.
     if (/^(\.\.\/)+data\//.test(href)) href = `${REPO}/tree/main/data`;
     if (!/^https?:/.test(href)) href = href.replace('README.md', 'index.html').replace(/\.md\b/, '.html');
@@ -80,14 +80,17 @@ function write(file, { title, about, html, scripts = [], kind, lang = 'en' }) {
 `);
 }
 
+// The first line of every page, "English | Español", as two buttons, and the rest of the page.
+function takeLanguages(md) {
+  const [line] = md.split('\n\n', 1);
+  const buttons = marked.parseInline(line).split(' | ').map(l => l.startsWith('<a') ? l.replace('<a ', `<a lang="${/"(\.\.\/)*es\//.test(l) ? 'es' : 'en'}" `) : `<b>${l}</b>`);
+  return [`<p class="langs">${buttons.join('')}</p>`, md.slice(line.length + 2)];
+}
+
 function lesson(slug, lang) {
   let md = read(root, PLACES[lang], 'lessons', `${slug}.md`);
-  // The first line, "English | Español", is there only if the lesson exists in both.
-  let languages = '';
-  md = md.replace(/^(?!#)(.+ \| .+)\n\n/, (_, line) => {
-    languages = `<p class="langs">${marked.parseInline(line).split(' | ').map(l => l.startsWith('<a') ? l.replace('<a ', `<a lang="${l.includes('/es/') ? 'es' : 'en'}" `) : `<b>${l}</b>`).join('')}</p>`;
-    return '';
-  });
+  let languages;
+  [languages, md] = takeLanguages(md);
   const scripts = ['player.js'];
   let nav = '';
   let html = marked.parse(md)
@@ -125,8 +128,8 @@ function missingWords(slug, texts, lang) {
   return names(texts.en).filter(n => !has.includes(n)).map(n => `site/games/${slug}/words.js: "${n}" is missing in "${lang}"`);
 }
 
-function home() {
-  const md = read(root, 'README.md');
+function home(lang) {
+  const [languages, md] = takeLanguages(read(root, PLACES[lang], 'README.md'));
   // Each small drawing of the path also opens its lesson. The list below has the same links.
   const order = [...new Set([...md.matchAll(/\*\*\[.*?\]\(lessons\/([\w-]+)\.md\)/g)].map(m => m[1]))];
   const spots = order.map((slug, i) => {
@@ -134,8 +137,8 @@ function home() {
     const [x, y, w, h] = i < 12 ? [60 + (r % 2 ? 3 - q : q) * 292, 40 + r * 250, 200, 220] : [420, 730, 300, 320];
     return `<a class="spot" tabindex="-1" aria-hidden="true" href="lessons/${slug}.md" style="left:${x / 12}%;top:${y / 10.7}%;width:${w / 12}%;height:${h / 10.7}%"></a>`;
   }).join('');
-  const html = sections(marked.parse(md)).replace(/<picture>(?:(?!<\/picture>)[\s\S])*path-light[\s\S]*?<\/picture>/, p => `<div class="map">${p}${spots}</div>`);
-  write('index.html', { title: 'AI Made Simple', about: 'Complex concepts. Simple explanations.', html, kind: 'home' });
+  const html = sections(languages + marked.parse(md)).replace(/<picture>(?:(?!<\/picture>)[\s\S])*path-light[\s\S]*?<\/picture>/, p => `<div class="map">${p}${spots}</div>`);
+  write(`${PLACES[lang]}index.html`, { title: 'AI Made Simple', about: WORDS[lang].about, html, kind: 'home', lang });
 }
 
 stopIf(checkSource(root));
@@ -145,7 +148,7 @@ copy(path.join(site, 'style.css'), 'style.css');
 copy(path.join(site, 'player.js'), 'player.js');
 copy(path.join(site, 'zoom.js'), 'zoom.js');
 copy(path.join(site, 'fonts'), 'fonts');
-home();
+for (const lang in PLACES) home(lang);
 for (const lang in PLACES) LESSONS[lang].forEach(slug => lesson(slug, lang));
 stopIf(checkSite(out));
-console.log(`Built the home page and ${LESSONS.en.length} lessons in _site${LESSONS.es.length ? `, and ${LESSONS.es.length} in Spanish` : ''}. No problems found`);
+console.log(`Built the home page and ${LESSONS.en.length} lessons in _site, in English and in Spanish. No problems found`);

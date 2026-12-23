@@ -119,4 +119,4 @@ No necesitas escribir código. Necesitas explicar bien la tarea y revisar el res
 
 ---
 
-[← ¿Cómo sabemos si lo hizo bien?](how-do-we-know-it-did-well.md) · [Todas las preguntas (en inglés)](../../README.md#the-path)
+[← ¿Cómo sabemos si lo hizo bien?](how-do-we-know-it-did-well.md) · [Todas las preguntas](../README.md#el-camino)
