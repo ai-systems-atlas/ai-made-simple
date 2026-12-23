@@ -92,7 +92,7 @@ La solución es sencilla: repite lo importante cuando hagas tu pedido. "Planea m
 
 ## Dónde deja de funcionar la comparación
 
-- **Su nombre real es *ventana de contexto*.** Se mide en *tokens*, los pedacitos en que la IA corta el texto. En muchos escritorios de hoy cabe un libro entero.
+- **Su nombre real es *ventana de contexto*.** Se mide en [tokens](what-is-a-token.md), los pedacitos en que la IA corta el texto. En muchos escritorios de hoy cabe un libro entero.
 - **No todas las aplicaciones tiran la nota más vieja.** Algunas escriben un resumen corto, y otras se detienen y te avisan que el chat es demasiado largo.
 - **Un escritorio grande puede ser un desorden.** Los modelos pueden [pasar por alto lo que está en medio](https://aclanthology.org/2024.tacl-1.9/) de un texto largo (el estudio está en inglés).
 - **Un chat nuevo es un escritorio vacío.** Algunas aplicaciones guardan notas sobre ti y las vuelven a poner en el escritorio. A eso le llaman "memoria".
@@ -209,7 +209,7 @@ La pregunta clave es: ¿se puede hacer cada parte sin esperar a las otras? Si la
     alt: 'Alguien revisa una invitación con una lista. El día está mal, así que se corrige y se prueba otra vez con diez ejemplos.',
     explain: `Pediste una invitación para el sábado, y el robot escribió domingo. La invitación se ve preciosa, así que es fácil no notar el error. Por eso una buena maestra no se pregunta "¿Me gusta?", sino que sigue una lista: ¿está bien el día?, ¿la hora?, ¿el lugar?
 
-Una invitación bien hecha puede ser pura suerte, porque la IA no siempre escribe lo mismo. Entonces pedimos diez distintas: 6 de 10 están bien. Luego cambiamos algo, por ejemplo explicamos mejor la tarea, y repetimos la misma prueba: 9 de 10. Es una buena señal de que el cambio ayudó. Sin la prueba, solo tendríamos una impresión.`,
+Una invitación bien hecha puede ser pura suerte, porque la IA [no siempre escribe lo mismo](how-does-ai-write.md). Entonces pedimos diez distintas: 6 de 10 están bien. Luego cambiamos algo, por ejemplo explicamos mejor la tarea, y repetimos la misma prueba: 9 de 10. Es una buena señal de que el cambio ayudó. Sin la prueba, solo tendríamos una impresión.`,
     body: `## Te toca
 
 Ahora calificas tú. Lee la respuesta del cuadro blanco y revísala con la lista de abajo.
@@ -360,5 +360,45 @@ deshacer lo que hizo.
 - **Un cambio pequeño puede cambiar los cortes.** Un espacio, una mayúscula o un error al escribir pueden darte otros bloques.`,
     one: 'La IA no lee palabras ni letras. Lee pedazos con número, llamados tokens.',
     src: 'Los pedazos y los números son reales. Vienen de GPT-2, un modelo de lenguaje pequeño publicado en 2019, para palabras en medio de una oración. [Mira cómo los obtuvimos](../../data/README.md) (en inglés).',
+  },
+  'how-does-ai-write': {
+    from: 'db3b8c9ef0a6',
+    title: "¿Cómo escribe la IA?",
+    img: 'how-ai-writes',
+    strip:
+      'Cómic de cuatro viñetas numeradas. 1: el robot lee: Me gusta el pan con mantequilla y. 2: adivina qué palabra sigue: mermelada 52% o miel 14%. 3: agrega una palabra, mermelada. 4: lee todo otra vez y vuelve al paso 2.',
+    answer: 'Juega a "completa la oración", una palabra a la vez.',
+    alt: 'Un robot completa una oración: lee, adivina la siguiente palabra, agrega una sola palabra y lee todo otra vez.',
+    explain: `El robot lee "Me gusta el pan con mantequilla y", y les da un puntaje a las palabras que podrían seguir. "Mermelada" recibe 52%, mucho más que "miel", con 14%, porque la gente suele escribir juntas esas palabras. Entonces agrega "mermelada".
+
+Luego lee todo otra vez, ahora con la palabra nueva, y vuelve a adivinar. Esta vez hay casi un empate entre un punto, una coma y "de", y un poco de suerte decide. Una respuesta larga es solo este paso pequeño, repetido muchas veces. Completar un texto así tiene un nombre en inglés: *completion*.
+
+¿Cómo aprendió esos puntajes? Con [práctica](how-does-a-machine-learn.md). Leyó una cantidad enorme de texto, adivinando la siguiente palabra una y otra vez, y sus perillas giraron un poco cada vez.
+
+Esta oración y sus porcentajes son un ejemplo inventado, para que lo veas en español.`,
+    body: `## Te toca
+
+Completa esta oración en voz alta:
+
+> La capital de Australia es la ciudad de \\_\\_\\_\\_\\_\\_
+
+¿Ya tienes tu palabra? Esto es lo que dijo un robot de verdad, GPT-2. Se lo preguntamos en inglés.
+
+### La respuesta
+
+{{capital-of-australia | Sídney 22%, Melbourne 8%, Brisbane 6%, Perth 5%, Canberra 4%. Canberra es la respuesta correcta.}}
+
+**La capital es Canberra**, pero la favorita del robot fue Sídney. ¿Por qué? Sídney es más famosa, así que es probable que aparezca más veces junto a "Australia" en los textos que leyó. El robot eligió lo que *suena* bien, no lo que es correcto.
+
+Los modelos más nuevos ya saben esta, pero todavía pueden equivocarse de la misma manera.
+
+## Dónde deja de funcionar la comparación
+
+- **Tú puedes comprobar si una oración es verdad.** El robot solo adivina qué suena probable.
+- **Usa [tokens](what-is-a-token.md), no palabras.** Una palabra larga puede escribirse en dos o tres pedazos.
+- **No siempre elige su favorita.** Hay un poco de suerte en la mezcla, así que puedes recibir una respuesta distinta cada vez. Una perilla llamada *temperatura* decide cuánta. Cuando está baja, el robot elige su favorita casi siempre. Cuando está muy alta, entran palabras raras y el texto deja de tener sentido.
+- **Los asistentes de chat tuvieron más lecciones.** También los entrenaron para responder preguntas y seguir instrucciones.`,
+    one: 'La IA escribe un pedacito a la vez, y cada vez adivina qué sigue.',
+    src: 'La oración del pan y los juegos son ejemplos inventados en español. Los porcentajes de Australia son reales: vienen de GPT-2, un modelo de lenguaje pequeño publicado en 2019, y se lo preguntamos en inglés. [Mira cómo los obtuvimos](../../data/README.md) (en inglés).',
   },
 };

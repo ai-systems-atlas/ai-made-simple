@@ -43,7 +43,7 @@ La solución es sencilla: repite lo importante cuando hagas tu pedido. "Planea m
 
 ## Dónde deja de funcionar la comparación
 
-- **Su nombre real es *ventana de contexto*.** Se mide en *tokens*, los pedacitos en que la IA corta el texto. En muchos escritorios de hoy cabe un libro entero.
+- **Su nombre real es *ventana de contexto*.** Se mide en [tokens](what-is-a-token.md), los pedacitos en que la IA corta el texto. En muchos escritorios de hoy cabe un libro entero.
 - **No todas las aplicaciones tiran la nota más vieja.** Algunas escriben un resumen corto, y otras se detienen y te avisan que el chat es demasiado largo.
 - **Un escritorio grande puede ser un desorden.** Los modelos pueden [pasar por alto lo que está en medio](https://aclanthology.org/2024.tacl-1.9/) de un texto largo (el estudio está en inglés).
 - **Un chat nuevo es un escritorio vacío.** Algunas aplicaciones guardan notas sobre ti y las vuelven a poner en el escritorio. A eso le llaman "memoria".

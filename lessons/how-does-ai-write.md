@@ -1,3 +1,5 @@
+English | [Español](../es/lessons/how-does-ai-write.md)
+
 # How does AI write?
 
 It plays "finish the sentence", one word at a time.

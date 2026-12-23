@@ -1,5 +1,6 @@
 // Drawings of lessons 1 and 4. setSeed picks how the crayon lines shake: see generate.js.
 const K = require('./scene');
+const { own, byLang } = require('../text/languages');
 const {
   setSeed,
   s,
@@ -131,45 +132,46 @@ module.exports = {
     );
   },
   'how-does-ai-write'() {
+    const { base, turns, size, row } = byLang(require('./next-word')),
+      [[first, high], [second, low]] = turns[0];
     const words = (ws, hot) => {
       let x = 34,
-        y = 112,
+        y = row.top,
         o = '';
       for (const w of ws) {
         const q = w == '?',
-          wd = q ? 80 : Math.max(56, W(w, 48) + 34);
+          wd = q ? 80 : Math.max(56, W(own(w), size) + 34);
         if (x + wd > 545) {
           x = 34;
-          y += 84;
+          y += row.step;
         }
-        o += box(x, y, wd, 70, w == hot ? 'hot' : 'sheet', 12, q) + T(x + wd / 2, y + 51, w, 48, { a: 0.5 });
+        o += box(x, y, wd, row.height, w == hot ? 'hot' : 'sheet', 12, q) + T(x + wd / 2, y + row.text, own(w), size, { a: 0.5 });
         x += wd + 12;
       }
       return o;
     };
     const cloud = (x, y, rx, ry, w, p, z, c = 'sheet') =>
       `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="var(--${c})" stroke="var(--ink)" stroke-width="3.5"/>` +
-      T(x, y + 2, w, z, { a: 0.5 }) +
+      T(x, y + 2, own(w), z * Math.min(1, (rx * 1.75) / W(own(w), z)), { a: 0.5 }) +
       T(x, y + 40, p, 40, { a: 0.5 });
-    const base = ['I', 'like', 'peanut', 'butter', 'and'];
     const P = [
       ['It reads the sentence.', 'sky', words([...base, '?']) + say(275, 345, 'Hmm...')],
       [
         'It guesses what fits next.',
         'sun',
-        words([...base, '?']) + cloud(335, 365, 88, 70, 'jelly', '52%', 60) + cloud(450, 482, 100, 58, 'chocolate', '3%', 42),
+        words([...base, '?']) + cloud(335, 365, 88, 70, first, high + '%', 60) + cloud(450, 482, 100, 58, second, low + '%', 42),
       ],
       [
         'It adds one word.',
         'sun',
-        words([...base, 'jelly'], 'jelly') +
-          cloud(335, 365, 88, 70, 'jelly', '52%', 60, 'hot') +
-          cloud(450, 482, 100, 58, 'chocolate', '3%', 42),
+        words([...base, first], first) +
+          cloud(335, 365, 88, 70, first, high + '%', 60, 'hot') +
+          cloud(450, 482, 100, 58, second, low + '%', 42),
       ],
       [
         'It reads everything again.',
         'sky',
-        words([...base, 'jelly', '?']) + T(290, 420, 'And back to', 48) + T(290, 474, 'step 2!', 48),
+        words([...base, first, '?']) + T(290, 420, 'And back to', 48) + T(290, 474, 'step 2!', 48),
       ],
     ];
     const robot = `<defs><g id="r">${K.robotG({ pencil: 0 }, 0).replace(/ class="[^"]*"/g, '')}</g></defs>`;

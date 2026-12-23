@@ -38,7 +38,7 @@ const drawings = {
 };
 
 // Drawings with their own number that belong to a lesson.
-const ALSO = { 'create-your-own-agent': ['rule-or-lock'] };
+const ALSO = { 'create-your-own-agent': ['rule-or-lock'], 'how-does-ai-write': ['cover'] };
 
 const { I, writePages } = require('./text/pages');
 writePages();

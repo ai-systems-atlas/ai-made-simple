@@ -33,6 +33,7 @@ It compares each answer with the lesson, and ends with `WRONG` and an error if s
 GPT-2 learned mostly from English text, so not every example works in Spanish. Each Spanish lesson says which kind it shows.
 
 - **Lesson 3, tokens: real.** The pieces and numbers of the Spanish words come from the same tokenizer. You can cut them again in the game of that lesson, and `npm test --prefix site` checks them.
+- **Lesson 4, writing: invented, except Australia.** The sentence of the drawing, the word game and the endings of the surprise dial were written by us. The dial does use the real formula. The answer about Australia is the real one, asked in English.
 
 ## Good to know
 

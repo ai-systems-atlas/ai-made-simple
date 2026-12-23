@@ -22,7 +22,7 @@ La misma historia, paso a paso:
 
 Pediste una invitación para el sábado, y el robot escribió domingo. La invitación se ve preciosa, así que es fácil no notar el error. Por eso una buena maestra no se pregunta "¿Me gusta?", sino que sigue una lista: ¿está bien el día?, ¿la hora?, ¿el lugar?
 
-Una invitación bien hecha puede ser pura suerte, porque la IA no siempre escribe lo mismo. Entonces pedimos diez distintas: 6 de 10 están bien. Luego cambiamos algo, por ejemplo explicamos mejor la tarea, y repetimos la misma prueba: 9 de 10. Es una buena señal de que el cambio ayudó. Sin la prueba, solo tendríamos una impresión.
+Una invitación bien hecha puede ser pura suerte, porque la IA [no siempre escribe lo mismo](how-does-ai-write.md). Entonces pedimos diez distintas: 6 de 10 están bien. Luego cambiamos algo, por ejemplo explicamos mejor la tarea, y repetimos la misma prueba: 9 de 10. Es una buena señal de que el cambio ayudó. Sin la prueba, solo tendríamos una impresión.
 
 ## Te toca
 

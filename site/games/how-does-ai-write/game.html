@@ -1,27 +1,27 @@
 <section id="game" data-after="your-turn" data-play hidden>
-<h2>Think like the robot</h2>
-<p>The robot writes one word at a time. Can you guess the word that it likes most?</p>
+<h2>[[title]]</h2>
+<p>[[intro]]</p>
 <div class="game" id="guess">
 <div class="scene">
-<p class="goal"><b>Your goal</b> <span></span></p>
+<p class="goal"><b>[[goal]]</b> <span></span></p>
 <p class="paper" id="sentence"></p>
-<div class="wall words" id="words" role="group" aria-label="Words"></div>
+<div class="wall words" id="words" role="group" aria-label="[[words]]"></div>
 <p class="bubble" aria-live="polite"></p>
 <div class="cast chart">{{robot-actor}}<div id="chances1"></div></div>
 </div>
 {{now}}
 </div>
-<h2 class="second">Turn the surprise dial</h2>
-<p>Now the robot writes alone. The dial decides how much luck it uses.</p>
+<h2 class="second">[[dialTitle]]</h2>
+<p>[[dialIntro]]</p>
 <div class="game" id="dial">
 <div class="scene">
-<p class="goal"><b>Your goal</b> <span></span></p>
+<p class="goal"><b>[[goal]]</b> <span></span></p>
 <ol class="missions"></ol>
 <p class="bubble" aria-live="polite"></p>
 <div class="cast chart">{{robot-actor}}<div><p class="paper" id="ending" aria-live="polite"></p></div></div>
-<div class="ground plain twin"><div class="knobs one"><label><i></i><span>Surprise: <b id="level"></b></span><input type="range" id="heat" min="0" max="4" step="1" value="0" aria-label="Surprise"></label></div><div><p>The chance of its four favorite words</p><div id="chances"></div></div></div>
+<div class="ground plain twin"><div class="knobs one"><label><i></i><span>[[surprise]]: <b id="level"></b></span><input type="range" id="heat" min="0" max="4" step="1" value="0" aria-label="[[surprise]]"></label></div><div><p>[[chances]]</p><div id="chances"></div></div></div>
 </div>
 {{now}}
 </div>
-<p><sub>The percentages and the endings are real. They come from the same small model, GPT-2. We left out endings that are not for children, and we cut the long ones. <a href="../data/README.md">See how we got them</a>.</sub></p>
+<p><sub>[[note]]</sub></p>
 </section>

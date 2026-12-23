@@ -345,13 +345,16 @@ const { chromium } = require('playwright'),
       const p = await open('how-does-ai-write');
       try {
         p.R = '#guess ';
+        const tree = await p.evaluate(
+          () => (INVENTED[document.documentElement.lang] ?? { tree: TREE }).tree,
+        );
         let wins = 0;
         const pick = async w => {
           await p.tap(`[data-word="${w}"]`);
           await p.run(900);
         };
         const play = async best => {
-          let node = await p.evaluate(() => TREE);
+          let node = tree;
           for (let i = 0; i < 6; i++) {
             const k = best ? 0 : node.o.length - 1;
             ok(p.L + ' options shown', (await p.$$eval('#words .note', a => a.length)) == node.o.length);
@@ -380,7 +383,7 @@ const { chromium } = require('playwright'),
         ok(p.L + ' no X for a possible word', !(await p.rows()).includes(0));
         await p.tap('.again');
         await p.run(50);
-        await pick(await p.evaluate(() => TREE.o[1][0]));
+        await pick(tree.o[1][0]);
         await p.over('', () => p.txt('#sentence'));
         p.R = '#dial ';
         const H = v =>
