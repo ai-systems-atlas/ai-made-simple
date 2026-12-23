@@ -205,6 +205,37 @@ const { chromium } = require('playwright'),
     },
   });
 
+  // Lesson 10: a tool goes in the box, and it can come out again.
+  const inBox = p => p.n('#box .tool');
+  await each('what-is-an-agent', {
+    async mouse(p, m) {
+      await p.drag('#kit .tool', '.goal');
+      ok(m('outside goes back'), !(await inBox(p)) && (await p.n('#kit .tool')) == 6);
+      await p.drag('#kit .tool', '.toolbox');
+      ok(m('goes in'), (await inBox(p)) == 1);
+      await p.drag('#box .tool', '#kit');
+      ok(m('comes out'), !(await inBox(p)));
+    },
+    async finger(p, m) {
+      const moved = await p.swipe('#kit .tool', '.toolbox');
+      ok(m('goes in'), (await inBox(p)) == 1);
+      ok(m('the page stays still'), moved < 2, moved);
+      await p.tap('#box .tool');
+      await p.rest();
+      ok(m('a tap takes it out'), !(await inBox(p)));
+    },
+    async keyboard(p, m) {
+      await p.focus('#game .tool');
+      await p.enter('[data-tool=calendar]');
+      await p.focus('#game .tool');
+      await p.enter('[data-tool=weather]');
+      ok(m('goes in'), (await inBox(p)) == 2);
+      await p.enter('.now .go');
+      for (let i = 0; i < 60 && !(await p.isVisible('#game .report')); i++) await p.rest(300);
+      ok(m('wins'), (await p.n('.report.good')) == 1);
+    },
+  });
+
   // Lesson 2 has dials: the browser moves them with the mouse, a finger or the arrow keys.
   const dial = '#dials label:nth-child(1) input',
     points = p => p.textContent('#dials label:nth-child(1) output');

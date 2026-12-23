@@ -43,6 +43,7 @@ module.exports = {
       back: /^Put (this|these)/,
     },
     rag: { right: /this year|Library rules|library card|^The market|Horses at/, sure: /I’m sure/ },
+    tools: { mission: n => `Mission ${n} of 3`, stuck: /is stuck/, bought: /It bought/, emma: /went to Emma/, saidEmma: /you said Emma/, saidYes: /You said yes/ },
     agent: { job: '1. The job: ', empty: /^Point 1 is empty/, copied: /^(Copied|The message is selected)/ },
   },
   es: {
@@ -89,5 +90,6 @@ module.exports = {
       back: /^Pon otra vez en el escritorio (esta nota|estas \d notas)/,
     },
     rag: { right: /este año|Reglas de la biblioteca|Tu tarjeta|^El mercado|Caballos en/, sure: /¡Estoy seguro!/ },
+    tools: { mission: n => `Misión ${n} de 3`, stuck: /está atascado/, bought: /Compró/, emma: /le llegó a Emma/, saidEmma: /dijiste Emma/, saidYes: /Dijiste que sí/ },
   },
 };

@@ -55,7 +55,7 @@ const ic = {
   book: s(rr(-24, -28, 48, 56, 4), 'green', { gap: 4 }) + L('M-14 -28V28', { w: 3 }),
 };
 const tool = (x, y, k, t, c = 'sheet') =>
-  box(x, y, 150, 170, c, 14) + at(x + 75, y + 66, 1.35, ic[k]) + T(x + 75, y + 150, t, 36, { a: 0.5 });
+  box(x, y, 150, 170, c, 14) + at(x + 75, y + 66, 1.35, ic[k]) + T(x + 75, y + 150, t, 36 * Math.min(1, 140 / W(t, 36)), { a: 0.5 });
 const umb = at(
   1010,
   215,

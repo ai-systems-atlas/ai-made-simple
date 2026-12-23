@@ -486,7 +486,8 @@ const { chromium } = require('playwright'),
     });
 
     await run('what-is-an-agent', async p => {
-      const T = ['calendar', 'weather', 'trains', 'mail', 'card', 'calculator'],
+      const tools = t.tools,
+        T = ['calendar', 'weather', 'trains', 'mail', 'card', 'calculator'],
         NEED = [
           ['calendar', 'weather'],
           ['trains', 'mail'],
@@ -520,7 +521,7 @@ const { chromium } = require('playwright'),
       };
       ok(p.L + ' closed', await p.isDisabled('#game .go'));
       for (let m = 0; m < 3; m++) {
-        ok(p.L + ' mission', (await p.txt('.goal')).includes(`Mission ${m + 1} of 3`));
+        ok(p.L + ' mission', (await p.txt('.goal')).includes(tools.mission(m + 1)));
         for (let bits = 1; bits < 64; bits++) {
           if (mi && bits % 5) continue;
           for (const a of [true, false]) {
@@ -528,7 +529,7 @@ const { chromium } = require('playwright'),
             await pack(box);
             await asks(a);
             trip.asked = 0;
-            const t = await trip();
+            const said = await trip();
             const need = NEED[m],
               miss = need.find(k => !box.includes(k)),
               extra = box.filter(k => !need.includes(k)),
@@ -538,23 +539,23 @@ const { chromium } = require('playwright'),
               mail = m == 1 && !miss;
             const id = `${p.L} ${m} ${box} ${a} `;
             const win = !miss && !extra.length && (m != 1 || a);
-            ok(id + 'win', !!(await p.$('.report.good')) == win, t);
+            ok(id + 'win', !!(await p.$('.report.good')) == win, said);
             const r = await p.rows();
             ok(id + 'marks', win ? !r.includes(0) : r.includes(0));
-            ok(id + 'stuck', /is stuck/.test(t) == !!miss);
-            ok(id + 'bought', /It bought/.test(t) == (paid && !a), t);
+            ok(id + 'stuck', tools.stuck.test(said) == !!miss);
+            ok(id + 'bought', tools.bought.test(said) == (paid && !a), said);
             ok(id + 'asked', trip.asked == (a ? +mail + +paid : 0), trip.asked);
-            ok(id + 'Emma', /went to Emma/.test(t) == (mail && !a));
+            ok(id + 'Emma', tools.emma.test(said) == (mail && !a));
             ok(id + 'spare', r.filter(x => x === 0).length == extra.length + (miss ? 1 : 0) + (mail && !a ? 1 : 0), r);
           }
         }
         if (m == 1) {
           await pack(['trains', 'mail']);
           await asks(true);
-          ok(p.L + ' says Emma', /you said Emma/.test(await trip(false)));
+          ok(p.L + ' says Emma', tools.saidEmma.test(await trip(false)));
           await pack(['trains', 'mail', 'card']);
           await trip(false);
-          ok(p.L + ' says yes', /You said yes/.test(await p.txt('.report')));
+          ok(p.L + ' says yes', tools.saidYes.test(await p.txt('.report')));
         }
         await p.retry('');
         await pack(NEED[m]);
@@ -576,7 +577,7 @@ const { chromium } = require('playwright'),
         await p.go();
         await p.run(50);
       }
-      ok(p.L + ' back to 1', (await p.txt('.goal')).includes('Mission 1 of 3'));
+      ok(p.L + ' back to 1', (await p.txt('.goal')).includes(tools.mission(1)));
     });
 
     await run('how-do-we-know-it-did-well', async p => {

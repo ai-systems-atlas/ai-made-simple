@@ -1,3 +1,5 @@
+English | [Español](../es/lessons/what-is-an-agent.md)
+
 # What is an agent?
 
 It is an AI with a goal and a toolbox. It works step by step until the goal is reached.
