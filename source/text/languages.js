@@ -10,8 +10,17 @@ let lang = 'en';
 const setLang = l => {
   lang = l;
 };
+// A text that is already in the right language, because each one has its own example: the pieces of a word.
+class Own {
+  constructor(text) {
+    this.text = text;
+  }
+}
+const own = text => new Own(text);
+const byLang = table => table[lang];
 // The one place where the words of a drawing are translated. Numbers and signs stay the same.
 const tr = t => {
+  if (t instanceof Own) return t.text;
   t = String(t);
   if (lang === 'en' || !/\p{L}/u.test(t)) return t;
   const found = LANGS[lang].drawings[t];
@@ -46,4 +55,4 @@ const perLang = make => {
   setLang('en');
   return () => copies[lang];
 };
-module.exports = { LANGS, setLang, tr, steps, folder, older, perLang };
+module.exports = { LANGS, setLang, tr, steps, folder, older, perLang, own, byLang };

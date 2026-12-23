@@ -54,4 +54,4 @@ Cada ayudante hace algo diminuto. Juntos, en filas, pueden reconocer un gato.
 
 ---
 
-[← ¿Cómo aprende una máquina?](how-does-a-machine-learn.md) · [Todas las preguntas (en inglés)](../../README.md#the-path)
+[← ¿Cómo aprende una máquina?](how-does-a-machine-learn.md) · [Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Qué es un token? →](what-is-a-token.md)

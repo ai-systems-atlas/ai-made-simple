@@ -26,7 +26,8 @@ const leftovers = async (page, root = 'body') => {
     const words = all.flatMap(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data));
     return [document.title, ...css, ...names, ...words].join('\n');
   }, root);
-  return text.split('\n').filter(l => l.match(ENGLISH));
+  // "to" is also a piece of "tomate" in the token lesson.
+  return text.split('\n').filter(l => l.replace('to y mate', '').match(ENGLISH));
 };
 
 module.exports = { FOLDER, SITE: pathToFileURL(FOLDER).href, PICTURES: path.join(__dirname, 'pictures') + path.sep, LANG, ONLY, PLACE, LESSONS, leftovers, words: require('./words')[LANG] };

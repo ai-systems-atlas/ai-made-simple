@@ -28,6 +28,12 @@ It compares each answer with the lesson, and ends with `WRONG` and an error if s
 | [make_surprise.py](make_surprise.py) | Writes the endings for the surprise dial of lesson 4. |
 | [results.txt](results.txt) | What it answered the last time. |
 
+## The examples in Spanish
+
+GPT-2 learned mostly from English text, so not every example works in Spanish. Each Spanish lesson says which kind it shows.
+
+- **Lesson 3, tokens: real.** The pieces and numbers of the Spanish words come from the same tokenizer. You can cut them again in the game of that lesson, and `npm test --prefix site` checks them.
+
 ## Good to know
 
 - **The percentage is for a piece, not always for a word.** "Wagging" is two pieces, so we multiply the chance of each one.

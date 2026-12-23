@@ -1,5 +1,6 @@
 // Drawings of lessons 2, 3, 5 and 6. setSeed picks how the crayon lines shake: see generate.js.
 const K = require('./scene');
+const { perLang, own, byLang } = require('../text/languages');
 const { setSeed, s, L, rr, el, at, g, star, T, W, C, box, tag, tagW, say, yes, no, arrow, lesson, strip, dog, photo, cat, save } =
   K;
 setSeed(232);
@@ -31,7 +32,11 @@ const wall = (x, y, a) =>
     })
     .join('');
 const num = (x, y, t, n) => T(x + brickW(t) / 2, y, n, 40, { a: 0.5 });
-const heldBrick = at(238, 86, 0.42, brick(0, 0, 'fish', 'blue'));
+// The words of the token lesson. The pieces and numbers are the real ones of GPT-2, so each language needs its own words.
+// site/tokenizer.test.js checks them with the tokenizer of the game.
+const TOKENS = require('./tokens');
+const bricks = (word, colors) => word.map((t, i) => [own(t), colors[i]]);
+const heldBrick = perLang(() => at(238, 86, 0.42, brick(0, 0, own(byLang(TOKENS).sentence.at(-1)), 'blue')));
 module.exports = {
   'what-is-a-neural-network'() {
     const Y = [92, 204, 316],
@@ -124,12 +129,9 @@ module.exports = {
     );
   },
   'what-is-a-token'() {
-    const J = [
-        ['jelly', 'red'],
-        ['fish', 'blue'],
-      ],
-      Se = [['I', 'green'], ['like', 'yellow'], ...J],
-      ids = [40, 588, 27644, 11084];
+    const { word, sentence, ids, build, guess } = byLang(TOKENS),
+      Se = bricks(sentence, ['green', 'yellow', 'red', 'blue']),
+      J = Se.slice(2);
     const nums = y => {
       let x = 430;
       return Se.map(([t], i) => {
@@ -150,31 +152,19 @@ module.exports = {
     lesson(
       'what-is-a-token',
       'The word jellyfish is split into two bricks, jelly and fish. Every brick has a number, and the same bricks build other words.',
-      heldBrick,
+      heldBrick(),
       [
-        ['You write a word.', tag(430, 150, 'jellyfish', 'sheet', 70)],
+        ['You write a word.', tag(430, 150, own(word), 'sheet', 70)],
         ['The machine splits it into pieces.', wall(430, 160, J)],
         ['Common words stay in one piece.', wall(430, 160, Se)],
         ['Every piece has a number.', wall(430, 160, Se) + nums(310)],
         ['The machine only sees the numbers.', holes],
         [
           'The same pieces build new words.',
-          wall(430, 60, [
-            ['star', 'green'],
-            ['fish', 'blue'],
-          ]) +
-            wall(800, 60, [
-              ['cat', 'yellow'],
-              ['fish', 'blue'],
-            ]) +
-            wall(430, 220, [
-              ['jelly', 'red'],
-              ['bean', 'green'],
-            ]) +
-            wall(800, 220, [
-              ['snow', 'red'],
-              ['man', 'yellow'],
-            ]),
+          wall(430, 60, bricks(build[0], ['green', 'blue'])) +
+            wall(800, 60, bricks(build[1], ['yellow', 'blue'])) +
+            wall(430, 220, bricks(build[2], ['red', 'green'])) +
+            wall(800, 220, bricks(build[3], ['red', 'yellow'])),
         ],
       ],
       { key: 3 },
@@ -183,9 +173,9 @@ module.exports = {
     strip(
       'what-is-a-token',
       'The word jellyfish is split into two bricks with numbers, and the bricks build other words.',
-      heldBrick,
+      heldBrick(),
       [
-        ['You write a word.', at(293, 160, 1, tag(-tagW('jellyfish', 70) / 2, 0, 'jellyfish', 'sheet', 70))],
+        ['You write a word.', at(293, 160, 1, tag(-tagW(own(word), 70) / 2, 0, own(word), 'sheet', 70))],
         ['It is split into pieces.', wall(mid(J), 170, J)],
         [
           'Each piece has a number.',
@@ -203,14 +193,7 @@ module.exports = {
         ],
         [
           'Pieces build new words.',
-          wall(60, 120, [
-            ['star', 'green'],
-            ['fish', 'blue'],
-          ]) +
-            wall(282, 240, [
-              ['jelly', 'red'],
-              ['bean', 'green'],
-            ]),
+          wall(60, 120, bricks(build[0], ['green', 'blue'])) + wall(282, 240, bricks(build[2], ['red', 'green'])),
         ],
       ],
     );
@@ -223,8 +206,9 @@ module.exports = {
       T(60, 90, 'How many pieces?', 50, { f: C }) +
         (() => {
           let x = 60;
-          return ['cat', 'butterfly', 'snowman', 'hippopotamus']
-            .map(w => {
+          return guess
+            .map(pieces => {
+              const w = own(pieces.join(''));
               const o = tag(x, 160, w, 'sheet', 50);
               x += tagW(w, 50) + 28;
               return o;
@@ -240,27 +224,10 @@ module.exports = {
       'cat is 1 piece, butterfly is 1 piece, snowman is 2 pieces: snow and man, hippopotamus is 3 pieces: hipp, opot and amus.',
       'sun',
       [
-        [[['cat', 'red']], 1, 60, 50],
-        [[['butterfly', 'blue']], 1, 620, 50],
-        [
-          [
-            ['snow', 'green'],
-            ['man', 'yellow'],
-          ],
-          2,
-          60,
-          200,
-        ],
-        [
-          [
-            ['hipp', 'red'],
-            ['opot', 'blue'],
-            ['amus', 'green'],
-          ],
-          3,
-          60,
-          350,
-        ],
+        [bricks(guess[0], ['red']), 1, 60, 50],
+        [bricks(guess[1], ['blue']), 1, 620, 50],
+        [bricks(guess[2], ['green', 'yellow']), 2, 60, 200],
+        [bricks(guess[3], ['red', 'blue', 'green']), 3, 60, 350],
       ]
         .map(
           ([w, n, x, y]) => wall(x, y + 14, w) + T(x + w.reduce((a, q) => a + brickW(q[0]) + 6, 0) + 24, y + 78, n, 64, { f: C }),

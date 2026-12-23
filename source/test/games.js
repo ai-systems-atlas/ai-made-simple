@@ -296,49 +296,49 @@ const { chromium } = require('playwright'),
       };
       const done = () => p.$$eval('.missions .done', a => a.length);
       ok(p.L + ' closed', await p.isDisabled('#game .go'));
-      const T = { 'I like jellyfish': 4, ' butterfly': 1, ' hippopotamus': 3, butterfly: 3 };
-      for (const [t, c] of Object.entries(T)) ok(p.L + ' tokens ' + t, (await p.evaluate(t => tokens(t).length, t)) == c);
-      for (const w of await p.$$eval('[data-idea]', a => a.map(b => b.dataset.idea))) {
-        await p.tap(`[data-idea=${w}]`);
+      const w = t.token;
+      for (const [text, c] of Object.entries(w.count))
+        ok(p.L + ' tokens ' + text, (await p.evaluate(x => tokens(x).length, text)) == c);
+      for (const idea of await p.$$eval('[data-idea]', a => a.map(b => b.dataset.idea))) {
+        await p.tap(`[data-idea=${idea}]`);
         await p.run(2500);
-        await p.look(w);
+        await p.look(idea);
         if (await done()) break;
       }
       ok(p.L + ' first by idea', (await done()) == 1);
       await p.over('mission 2', done);
-      await put('cat');
-      ok(p.L + ' too short', (await done()) == 0 && /only 3 letters/.test(await p.txt('.bubble')));
-      await put('jellyfish');
+      await put(w.short);
+      ok(p.L + ' too short', (await done()) == 0 && w.tooShort.test(await p.txt('.bubble')));
+      await put(w.two);
       ok(p.L + ' two bricks', (await done()) == 0);
-      await put('butterfly');
+      await put(w.one);
       ok(p.L + ' m1', (await done()) == 1);
-      await put('rhinoceros');
+      await put(w.four);
       ok(p.L + ' m2', (await done()) == 2);
-      await put('chocolat');
-      ok(p.L + ' other word no', (await done()) == 2 && /Use “butterfly”/.test(await p.txt('.bubble')));
-      await p.fill('#text', 'butterfly');
+      await put('chocolat' + (w.one == 'chocolate' ? 'ito' : ''));
+      ok(p.L + ' other word no', (await done()) == 2 && w.useFirst.test(await p.txt('.bubble')));
+      await p.fill('#text', w.one);
       await p.uncheck('#space');
       await p.press('#text', 'Enter');
       await p.end();
       await p.win('space');
-      ok(p.L + ' why', /took away the space/.test(await p.txt('.report')));
+      ok(p.L + ' why', w.noSpace.test(await p.txt('.report')));
       await put('<b>Ana</b> 🙂');
       ok(p.L + ' escape', !(await p.$('#bricks b b')) && (await p.$('.brick')));
       await p.look('free');
       await p.retry('');
-      await put('strawberry');
-      await put('supercalifragilistic');
+      await put(w.again[0]);
+      await put(w.long);
+      ok(p.L + ' hint ' + (await p.txt('.now')), w.hint.test(await p.txt('.now')));
       await p.look('six');
-      await put('strawbery');
+      await put(w.again[1]);
       await p.end();
       await p.win('letters');
-      ok(p.L + ' why2', /changed the letters/.test(await p.txt('.report')));
+      ok(p.L + ' why2', w.letters.test(await p.txt('.report')));
       await p.retry('2');
-      for (const w of ['elephant', 'abracadabra', 'Elephant']) {
-        await put(w);
-      }
+      for (const x of w.capital) await put(x);
       if (await p.isVisible('#game .report')) await p.win('capital');
-      else console.log('note: Elephant with a space is one brick');
+      else console.log('note: the capital letter with a space is one brick');
     });
 
     if (LESSONS.includes('how-does-ai-write') && (!only || 'how-does-ai-write'.includes(only))) {

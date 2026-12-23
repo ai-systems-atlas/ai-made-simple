@@ -1,3 +1,5 @@
+English | [Español](../es/lessons/what-is-a-token.md)
+
 # What is a token?
 
 It is a piece of text, like a toy brick. AI reads and writes with these pieces.

@@ -8,4 +8,5 @@ module.exports = {
   'how-do-many-agents-work-together': ["Sopa, ensalada y pastel.", "", "Uno hace la sopa, otro la ensalada y otro el pastel.", "", "A la ensalada le falta sal.", ""],
   'how-do-we-know-it-did-well': ["Dice domingo. Pediste el sábado a las 4 de la tarde, en el parque.", "", "¿Está bien el día? ¿La hora? ¿El lugar?", "La hora y el lugar están bien.", "6 de 10 están bien.", "Antes, 6 de 10. Después, 9 de 10."],
   'create-your-own-agent': ["No: planear la paz mundial. Sí: ordenar mis notas.", "La tarea, lo que debe saber, sus herramientas, cuándo debe preguntarme y cómo lo reviso.", "La IA lo construye.", "¿Puedo mover estas 12 notas? Primero muéstrame.", "3 notas, y luego revisa.", ""],
+  'what-is-a-token': ["Medusa.", "Med y usa.", "El, robot, med, usa.", "El es 9527, robot es 9379, med es 1117, usa es 22064.", "9527, 9379, 1117, 22064.", "Blusa, comida, medida, medalla."],
 };
