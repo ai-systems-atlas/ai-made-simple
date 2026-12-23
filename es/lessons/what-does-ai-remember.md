@@ -55,4 +55,4 @@ Si es importante, asegúrate de que esté en el escritorio.
 
 ---
 
-[Todas las preguntas (en inglés)](../../README.md#the-path)
+[Todas las preguntas (en inglés)](../../README.md#the-path) · [¿Qué es RAG? →](what-is-rag.md)

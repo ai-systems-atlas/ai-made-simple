@@ -1,3 +1,5 @@
+English | [Español](../es/lessons/what-is-rag.md)
+
 # What is RAG?
 
 It is an open-book exam: AI looks for the right page before it answers.

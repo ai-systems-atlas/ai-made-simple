@@ -42,6 +42,7 @@ module.exports = {
       chat: /right\.(.*?)(Right|Wrong):/,
       back: /^Put (this|these)/,
     },
+    rag: { right: /this year|Library rules|library card|^The market|Horses at/, sure: /I’m sure/ },
     agent: { job: '1. The job: ', empty: /^Point 1 is empty/, copied: /^(Copied|The message is selected)/ },
   },
   es: {
@@ -87,5 +88,6 @@ module.exports = {
       chat: /bien\.(.*?)(Bien|Mal):/,
       back: /^Pon otra vez en el escritorio (esta nota|estas \d notas)/,
     },
+    rag: { right: /este año|Reglas de la biblioteca|Tu tarjeta|^El mercado|Caballos en/, sure: /¡Estoy seguro!/ },
   },
 };

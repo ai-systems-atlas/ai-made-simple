@@ -176,6 +176,35 @@ const { chromium } = require('playwright'),
     },
   });
 
+  // Lesson 9: one page on the desk of the robot.
+  const onDesk = p => p.n('#open .page');
+  const page = '#pages .page:nth-child(2)';
+  await each('what-is-rag', {
+    async mouse(p, m) {
+      await p.drag(page, '.goal');
+      ok(m('outside goes back'), !(await onDesk(p)) && (await p.n('#pages .page')) == 4);
+      await p.drag(page, '.table');
+      ok(m('stays on the desk'), (await onDesk(p)) == 1);
+    },
+    async finger(p, m) {
+      const moved = await p.swipe(page, '.table');
+      ok(m('stays on the desk'), (await onDesk(p)) == 1);
+      ok(m('the page stays still'), moved < 2, moved);
+    },
+    async keyboard(p, m) {
+      for (let i = 0; i < 3; i++) {
+        await p.focus('#game .page');
+        await p.enter('#pages .page:nth-child(2)');
+        ok(m('stays on the desk ' + i), (await onDesk(p)) == 1);
+        for (let k = 0; k < 20 && !(await p.evaluate(() => document.activeElement.matches('#game .now .go:enabled'))); k++) await p.rest(200);
+        await p.ring('go');
+        await p.enter('.now .go');
+      }
+      for (let i = 0; i < 40 && !(await p.isVisible('#game .report')); i++) await p.rest(300);
+      ok(m('gets to the result'), (await p.n('.report li')) == 3);
+    },
+  });
+
   // Lesson 2 has dials: the browser moves them with the mouse, a finger or the arrow keys.
   const dial = '#dials label:nth-child(1) input',
     points = p => p.textContent('#dials label:nth-child(1) output');

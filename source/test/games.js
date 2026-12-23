@@ -433,10 +433,10 @@ const { chromium } = require('playwright'),
     }
 
     await run('what-is-rag', async p => {
-      const RIGHT = /this year|Library rules|library card|^The market|Horses at/;
+      const RIGHT = t.rag.right;
       const page = async good => {
         const l = await p.$$eval('#pages .page', a => a.map(b => [b.dataset.page, b.textContent]));
-        const x = good === 'none' ? ['none'] : l.find(([k, t]) => k != 'none' && RIGHT.test(t) == good);
+        const x = good === 'none' ? ['none'] : l.find(([k, text]) => k != 'none' && RIGHT.test(text) == good);
         await p.tap(`#pages [data-page="${x[0]}"]`);
         await p.ready();
         await p.look('page');
@@ -453,7 +453,7 @@ const { chromium } = require('playwright'),
             await page(true);
             await page(false);
           }
-          ok(p.L + ' sure', /I’m sure/.test(await p.txt('.bubble')));
+          ok(p.L + ' sure', t.rag.sure.test(await p.txt('.bubble')));
           await p.go();
           await p.run(50);
         }
