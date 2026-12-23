@@ -26,7 +26,7 @@ Eligió a John Glenn. Fue un astronauta de verdad, y por eso suena bien. Pero nu
 
 Cuando la IA inventa algo y lo dice como si fuera verdad, la gente lo llama *alucinación*.
 
-Esta respuesta es real. Se la pedimos a un robot en inglés, y aquí la ves traducida.
+El robot respondió esto de verdad, pero en inglés; aquí la respuesta va traducida.
 
 ## Te toca
 
@@ -56,7 +56,7 @@ Así son las respuestas inventadas. La voz no cambia cuando el dato está mal, a
 
 Sonar seguro y tener razón son dos cosas distintas.
 
-<sub>La oración de Marte es real, traducida del inglés. Es lo que escribe GPT-2, un modelo de lenguaje pequeño publicado en 2019, cuando siempre elige su pedazo favorito. Los modelos más nuevos cometen este error con menos frecuencia. [Mira cómo la obtuvimos](../../data/README.md) (en inglés).</sub>
+<sub>GPT-2 escribió de verdad la oración de Marte, aunque lo que dice es falso. Aquí va traducida del inglés. GPT-2 es un modelo de lenguaje pequeño publicado en 2019, y esto es lo que escribe cuando siempre elige su pedazo favorito. Los modelos más nuevos cometen este error con menos frecuencia. [Mira cómo la obtuvimos](../../data/README.md) (en inglés).</sub>
 
 ---
 

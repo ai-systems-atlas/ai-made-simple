@@ -46,14 +46,14 @@ Elige una y piensa por qué. Esto es lo que dice el mapa.
   <img src="../../assets/es/near-happy-light.svg" alt="Cercanía a feliz: triste 0.55, sonrisa 0.45, cachorro 0.33, pastel 0.31." width="100%">
 </picture>
 
-**¡Triste!** Es una sorpresa, porque significa lo contrario. Una barra más larga es un vecino más cercano.
+**¡Triste!** Es una sorpresa, porque significa lo contrario. Una barra más larga significa un vecino más cercano.
 
 Piensa en cómo usamos las dos palabras: "me siento feliz", "me siento triste", "un final feliz", "un final triste". Puedes cambiar una por la otra y la oración sigue funcionando. El mapa se hace con las oraciones que rodean a cada palabra. Por eso, las palabras que comparten oraciones viven cerca, aunque signifiquen lo contrario.
 
 ## Dónde deja de funcionar el mapa
 
 - **Cerca no quiere decir igual.** Quiere decir "se usa de una manera parecida". Los contrarios pueden ser vecinos.
-- **El mapa real no es plano.** Este tiene 768 direcciones. Lo aplastamos en dos para dibujarlo, así que algunas distancias cambiaron.
+- **El mapa real no es plano.** Este tiene 768 dimensiones. Lo aplastamos en dos para dibujarlo, así que algunas distancias cambiaron.
 - **Nadie lo dibuja a mano.** Esos números también son perillas, y se mueven mientras la máquina [aprende](how-does-a-machine-learn.md).
 - **Algunas palabras tienen dos vidas.** Un "banco" sirve para sentarse o para guardar dinero, pero empieza con una sola dirección. La [siguiente pregunta](what-does-a-transformer-do.md) muestra cómo ayuda la oración.
 
@@ -61,7 +61,7 @@ Piensa en cómo usamos las dos palabras: "me siento feliz", "me siento triste", 
 
 Un embedding convierte una palabra en números, y las palabras parecidas reciben números parecidos.
 
-<sub>El mapa y los números son reales. Vienen de GPT-2, un modelo de lenguaje pequeño publicado en 2019, y se midieron con las palabras en inglés: *happy*, *sad*, *cat* y las demás. 1.00 quiere decir la misma dirección. [Mira cómo los obtuvimos](../../data/README.md) (en inglés).</sub>
+<sub>El mapa y los números son reales. Vienen de GPT-2, un modelo de lenguaje pequeño publicado en 2019, y se midieron con las palabras en inglés: *happy*, *sad*, *cat* y las demás. 1.00 es la mayor cercanía posible. [Mira cómo los obtuvimos](../../data/README.md) (en inglés).</sub>
 
 ---
 

@@ -430,18 +430,18 @@ Elige una y piensa por qué. Esto es lo que dice el mapa.
 
 {{near-happy | Cercanía a feliz: triste 0.55, sonrisa 0.45, cachorro 0.33, pastel 0.31.}}
 
-**¡Triste!** Es una sorpresa, porque significa lo contrario. Una barra más larga es un vecino más cercano.
+**¡Triste!** Es una sorpresa, porque significa lo contrario. Una barra más larga significa un vecino más cercano.
 
 Piensa en cómo usamos las dos palabras: "me siento feliz", "me siento triste", "un final feliz", "un final triste". Puedes cambiar una por la otra y la oración sigue funcionando. El mapa se hace con las oraciones que rodean a cada palabra. Por eso, las palabras que comparten oraciones viven cerca, aunque signifiquen lo contrario.
 
 ## Dónde deja de funcionar el mapa
 
 - **Cerca no quiere decir igual.** Quiere decir "se usa de una manera parecida". Los contrarios pueden ser vecinos.
-- **El mapa real no es plano.** Este tiene 768 direcciones. Lo aplastamos en dos para dibujarlo, así que algunas distancias cambiaron.
+- **El mapa real no es plano.** Este tiene 768 dimensiones. Lo aplastamos en dos para dibujarlo, así que algunas distancias cambiaron.
 - **Nadie lo dibuja a mano.** Esos números también son perillas, y se mueven mientras la máquina [aprende](how-does-a-machine-learn.md).
 - **Algunas palabras tienen dos vidas.** Un "banco" sirve para sentarse o para guardar dinero, pero empieza con una sola dirección. La [siguiente pregunta](what-does-a-transformer-do.md) muestra cómo ayuda la oración.`,
     one: 'Un embedding convierte una palabra en números, y las palabras parecidas reciben números parecidos.',
-    src: 'El mapa y los números son reales. Vienen de GPT-2, un modelo de lenguaje pequeño publicado en 2019, y se midieron con las palabras en inglés: *happy*, *sad*, *cat* y las demás. 1.00 quiere decir la misma dirección. [Mira cómo los obtuvimos](../../data/README.md) (en inglés).',
+    src: 'El mapa y los números son reales. Vienen de GPT-2, un modelo de lenguaje pequeño publicado en 2019, y se midieron con las palabras en inglés: *happy*, *sad*, *cat* y las demás. 1.00 es la mayor cercanía posible. [Mira cómo los obtuvimos](../../data/README.md) (en inglés).',
   },
   'what-does-a-transformer-do': {
     from: '652cdd76b7fc',
@@ -468,7 +468,7 @@ Solo cambian las últimas palabras. ¿De quién habla cada oración?
 1. Muy grande: **la osa**.
 2. Muy pequeña: **la tienda**.
 
-Una osa grande no cabe, y en una tienda pequeña no hay espacio. La gramática no te dio ninguna pista, porque "osa" y "tienda" son femeninas las dos. Usaste "grande" y "pequeña", junto con "no cabe", para decidir de quién se hablaba.
+Una osa grande no cabe, y en una tienda pequeña no hay espacio. La gramática no te dio ninguna pista para elegir entre "osa" y "tienda", porque las dos son femeninas. Usaste "grande" y "pequeña", junto con "no cabe", para decidir de quién se hablaba.
 
 Un transformer hace algo parecido, y se llama *atención*.
 
@@ -479,7 +479,7 @@ Un transformer hace algo parecido, y se llama *atención*.
 - **Cuando la IA escribe, las palabras solo miran hacia atrás.** Las siguientes todavía no existen. Otros transformers, hechos para leer, miran hacia los dos lados.
 - **En realidad, las palabras son [tokens](what-is-a-token.md).** Una palabra larga puede ser dos o tres pedazos, y cada pedazo mira a su alrededor.`,
     one: 'Un transformer entiende cada palabra mirando las palabras que la rodean.',
-    src: 'La oración en español y su 83% son un ejemplo inventado. Los 144 miradores son reales: son los de GPT-2, un modelo de lenguaje pequeño publicado en 2019. [Mira cómo lo medimos en inglés](../../data/README.md) (en inglés).',
+    src: 'La oración en español y su 83% son un ejemplo inventado. Los 144 miradores son reales: son los de GPT-2, un modelo de lenguaje pequeño publicado en 2019. [Mira cómo lo medimos](../../data/README.md) (en inglés).',
   },
   'why-does-ai-make-things-up': {
     from: 'a99e035f0035',
@@ -494,7 +494,7 @@ Eligió a John Glenn. Fue un astronauta de verdad, y por eso suena bien. Pero nu
 
 Cuando la IA inventa algo y lo dice como si fuera verdad, la gente lo llama *alucinación*.
 
-Esta respuesta es real. Se la pedimos a un robot en inglés, y aquí la ves traducida.`,
+El robot respondió esto de verdad, pero en inglés; aquí la respuesta va traducida.`,
     body: `## Te toca
 
 Una de estas oraciones es falsa. ¿Puedes encontrarla solo por cómo *suena*?
@@ -516,6 +516,6 @@ Así son las respuestas inventadas. La voz no cambia cuando el dato está mal, a
 - **Lo poco conocido es más riesgoso.** Ha leído muchas veces sobre la llegada a la Luna. Es probable que haya leído muy poco sobre tu calle.
 - **Puedes bajar el riesgo.** Dale la página correcta para leer ([pregunta 9](what-is-rag.md)), pídele sus fuentes y ábrelas, y dile que está bien responder "no lo sé".`,
     one: 'Sonar seguro y tener razón son dos cosas distintas.',
-    src: 'La oración de Marte es real, traducida del inglés. Es lo que escribe GPT-2, un modelo de lenguaje pequeño publicado en 2019, cuando siempre elige su pedazo favorito. Los modelos más nuevos cometen este error con menos frecuencia. [Mira cómo la obtuvimos](../../data/README.md) (en inglés).',
+    src: 'GPT-2 escribió de verdad la oración de Marte, aunque lo que dice es falso. Aquí va traducida del inglés. GPT-2 es un modelo de lenguaje pequeño publicado en 2019, y esto es lo que escribe cuando siempre elige su pedazo favorito. Los modelos más nuevos cometen este error con menos frecuencia. [Mira cómo la obtuvimos](../../data/README.md) (en inglés).',
   },
 };

@@ -42,7 +42,7 @@ Solo cambian las últimas palabras. ¿De quién habla cada oración?
 1. Muy grande: **la osa**.
 2. Muy pequeña: **la tienda**.
 
-Una osa grande no cabe, y en una tienda pequeña no hay espacio. La gramática no te dio ninguna pista, porque "osa" y "tienda" son femeninas las dos. Usaste "grande" y "pequeña", junto con "no cabe", para decidir de quién se hablaba.
+Una osa grande no cabe, y en una tienda pequeña no hay espacio. La gramática no te dio ninguna pista para elegir entre "osa" y "tienda", porque las dos son femeninas. Usaste "grande" y "pequeña", junto con "no cabe", para decidir de quién se hablaba.
 
 Un transformer hace algo parecido, y se llama *atención*.
 
@@ -57,7 +57,7 @@ Un transformer hace algo parecido, y se llama *atención*.
 
 Un transformer entiende cada palabra mirando las palabras que la rodean.
 
-<sub>La oración en español y su 83% son un ejemplo inventado. Los 144 miradores son reales: son los de GPT-2, un modelo de lenguaje pequeño publicado en 2019. [Mira cómo lo medimos en inglés](../../data/README.md) (en inglés).</sub>
+<sub>La oración en español y su 83% son un ejemplo inventado. Los 144 miradores son reales: son los de GPT-2, un modelo de lenguaje pequeño publicado en 2019. [Mira cómo lo medimos](../../data/README.md) (en inglés).</sub>
 
 ---
 
