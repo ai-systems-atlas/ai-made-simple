@@ -5,4 +5,5 @@ module.exports = {
   'what-does-ai-remember': ["El escritorio está vacío.", "Soy Ana.", "¡Hola!", "Soy Ana. ¡Hola! Tengo un perro. ¡Qué lindo!", "Entra la nota: ¿cómo me llamo? Se cae la nota: soy Ana.", "¡Perdón, no lo sé!"],
   'what-is-rag': ["¿A qué hora abre la biblioteca?", "¿Tal vez a las 8? ¿O a las 10?", "", "Biblioteca. Abierta de 9 a 5. Sábado: cerrada.", "¡A las 9!", "Guía local, página 4."],
   'what-is-an-agent': ["¿Necesito paraguas mañana?", "Necesito el clima de mañana.", "Tiene clima, calendario y calculadora. Elige el clima.", "Lluvia a las 3 de la tarde.", "Pensar, usar una herramienta, mirar y volver a pensar.", "¡Sí, llévalo!"],
+  'how-do-many-agents-work-together': ["Sopa, ensalada y pastel.", "", "Uno hace la sopa, otro la ensalada y otro el pastel.", "", "A la ensalada le falta sal.", ""],
 };

@@ -1,3 +1,5 @@
+English | [Español](../es/lessons/how-do-many-agents-work-together.md)
+
 # How do many agents work together?
 
 Like a kitchen: one splits the work, each cook does one job, and someone tastes it.
