@@ -58,7 +58,7 @@ stops('a finished page uses a file outside _site', /is outside _site/, c => c.ch
 stops('a lesson has no title for the search engines', /"what-is-rag" has no title in "es"/, c => c.change('site/search.js', "'what-is-rag': '¿Qué es RAG en IA?',", ''));
 stops('two pages have the same title', /has the same title as/, c => c.change('site/search.js', "'what-is-rag': 'What is RAG in AI?'", "'what-is-rag': 'What is a token in AI?'"));
 stops('the picture to share is missing', /assets\/es\/share\.png is missing/, c => c.remove('assets/es/share.png'));
-stops('a finished page is not in the sitemap', /lessons\/what-is-rag\.html: must be once in sitemap\.xml/, c => c.change('_site/sitemap.xml', '<loc>https://ai-systems-atlas.github.io/ai-made-simple/lessons/what-is-rag.html</loc>', ''), 'check.js');
+stops('a finished page is not in the sitemap', /lessons\/what-is-rag\.html: must be once in sitemap\.xml/, c => c.change('_site/sitemap.xml', '<loc>https://ai-step-by-step.github.io/ai-made-simple/lessons/what-is-rag.html</loc>', ''), 'check.js');
 stops('a page has no canonical address', /_site\/index\.html: needs one canonical link/, c => c.change('_site/index.html', 'rel="canonical"', 'rel="other"'), 'check.js');
 stops('a translation does not link back', /es\/index\.html does not link back to it/, c => c.change('_site/es/index.html', 'hreflang="en"', 'hreflang="fr"'), 'check.js');
 stops('a page cannot be shared well', /the tag "og:image" is missing/, c => c.change('_site/es/index.html', 'property="og:image"', 'property="og:picture"'), 'check.js');

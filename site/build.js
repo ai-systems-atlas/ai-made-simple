@@ -9,7 +9,7 @@ import { marked } from 'marked';
 import { checkSite, checkSource, slug as headingId, stopIf } from './check.js';
 import { head, shareImage, sitemap } from './search.js';
 
-const REPO = 'https://github.com/ai-systems-atlas/ai-made-simple';
+const REPO = 'https://github.com/ai-step-by-step/ai-made-simple';
 
 const site = path.dirname(fileURLToPath(import.meta.url));
 const root = path.dirname(site);

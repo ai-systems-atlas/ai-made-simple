@@ -74,4 +74,4 @@ Entonces podemos explicarlo mejor. [Cuéntanos](../../../issues) qué parte no q
 
 Sí. Comparte y cambia las lecciones y los dibujos, y di que vienen de AI Made Simple ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)). El código también es de uso libre, con la [licencia MIT](https://opensource.org/license/mit) (en inglés).
 
-<sub>Parte de AI Systems Atlas.</sub>
+<sub>Parte de AI Step by Step.</sub>

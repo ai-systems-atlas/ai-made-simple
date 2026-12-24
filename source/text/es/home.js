@@ -1,6 +1,6 @@
 // The home page in Spanish. `from` is the English text that it was made from: `npm run generate` warns if that one changes.
 module.exports = {
-  from: '8f82b4d59d80',
+  from: '889fc3d3f92f',
   cover: 'AI Made Simple. Conceptos complejos. Explicaciones simples.',
   map: 'Un camino de puntos con doce dibujos pequeños y un robot al final, uno para cada pregunta de la lista de abajo.',
   all: 'Todas las preguntas',
@@ -65,6 +65,6 @@ Entonces podemos explicarlo mejor. [Cuéntanos](${issues}) qué parte no quedó 
 
 Sí. Comparte y cambia las lecciones y los dibujos, y di que vienen de AI Made Simple ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)). El código también es de uso libre, con la [licencia MIT](https://opensource.org/license/mit) (en inglés).
 
-<sub>Parte de AI Systems Atlas.</sub>
+<sub>Parte de AI Step by Step.</sub>
 `,
 };

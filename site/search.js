@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 
 // The public address, with a slash at the end. For a domain of its own, change only this line.
-export const ADDRESS = 'https://ai-systems-atlas.github.io/ai-made-simple/';
+export const ADDRESS = 'https://ai-step-by-step.github.io/ai-made-simple/';
 const SITE = 'AI Made Simple';
 
 // The title of the browser tab and of the search results. The big title of the page is in the Markdown.
